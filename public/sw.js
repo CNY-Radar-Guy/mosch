@@ -1,6 +1,6 @@
 // [PWA 20261205] MOSCH service worker: network-first for the app shell and icons; never caches /api.
 // [TIMELINE 20261205] begin: bump cache so clients pick up the Ouroboros header
-const CACHE = 'mosch-shell-v7'; // [TORUS-STEADY 20261205]
+const CACHE = 'mosch-shell-v8'; // [TORUS-CLEAN 20261205]
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/favicon.svg', '/ouroboros.js'];
 // [TIMELINE 20261205] end
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });

@@ -91,9 +91,13 @@
     var x = p.x * cx - z * sx;
     z = p.x * sx + z * cx;
     y += bob;
-    var cam = 3.15;
+    /* [TORUS-CLEAN 20261205] begin: bounding-sphere fit. The old cam 3.15 / 0.92w scale let the near side of the
+       ring grow past the canvas edge (flat clipped sides, huge saturated bands). With cam 4.4 and focal 1.336*min(w,h)
+       every point of the torus (bound radius 1.46 incl. bob) projects within 0.47*min(w,h) of the center. */
+    var cam = 4.4;
     var depth = z + cam;
-    var s = (Math.min(w, h) * 0.92) / depth;
+    var s = (Math.min(w, h) * 1.336) / depth;
+    /* [TORUS-CLEAN 20261205] end */
     return { x: w * 0.5 + x * s, y: h * 0.5 - y * s, depth: depth, v: p.v };
   }
 
@@ -220,37 +224,10 @@
         ctx.fill();
       }
     }
-    /* [TORUS-FIX3 20261205] shift by the drawn wireframe's pixel bbox so the visual center, not just the vertices, sits on the canvas mid-line */
-    try {
-      var img = ctx.getImageData(0, 0, w, h), px = img.data;
-      var bx0 = w, bx1 = 0, by0 = h, by1 = 0, pn = 0, ii, xx, yy, pr, pg, pb, pa, pmax, pmin;
-      for (yy = 0; yy < h; yy++) {
-        for (xx = 0; xx < w; xx++) {
-          ii = (yy * w + xx) * 4;
-          pr = px[ii]; pg = px[ii + 1]; pb = px[ii + 2]; pa = px[ii + 3];
-          if (pa < 20) continue;
-          pmax = pr > pg ? (pr > pb ? pr : pb) : (pg > pb ? pg : pb);
-          pmin = pr < pg ? (pr < pb ? pr : pb) : (pg < pb ? pg : pb);
-          if (pmax < 70) continue;
-          if (pmax - pmin < 25 && pmax < 200) continue;
-          if (xx < bx0) bx0 = xx; if (xx > bx1) bx1 = xx;
-          if (yy < by0) by0 = yy; if (yy > by1) by1 = yy;
-          pn++;
-        }
-      }
-      if (pn) {
-        var shiftX = Math.round(w * 0.5 - (bx0 + bx1) * 0.5);
-        if (shiftX) {
-          if (!drawTorus._off) drawTorus._off = document.createElement('canvas');
-          var off = drawTorus._off;
-          if (off.width !== w) off.width = w;
-          if (off.height !== h) off.height = h;
-          off.getContext('2d').drawImage(canvas, 0, 0);
-          ctx.clearRect(0, 0, w, h);
-          ctx.drawImage(off, shiftX, 0);
-        }
-      }
-    } catch (eShift) {}
+    /* [TORUS-CLEAN 20261205] removed the getImageData pixel-bbox re-centering. It (a) composited every frame onto a never-cleared
+       offscreen canvas, smearing all earlier frames into a ghosted, color-distorted barrel whenever shiftX was non-zero, and
+       (b) read pixels back each frame, which Brave farbles, so shiftX jittered 0 <-> n and the torus flashed between smeared
+       and clean. Centering is now analytic (vertex bbox above), no readback anywhere. */
   }
 
   function fitCanvas(c, cssW, cssH) {
