@@ -1,4 +1,4 @@
-// Mosh - local chat app for any Ollama model, with owner-only voice input and a
+// MOSCH - local chat app for any Ollama model, with owner-only voice input and a
 // "pause external agent & free the GPU" feature (with safety guard and auto-restore).
 // All hosts, ports, paths and names are configured with environment variables (see .env.example).
 'use strict';
@@ -347,6 +347,16 @@ const server = http.createServer(async (req, res) => {
       '/icon-192.png': ['image/png', 'max-age=86400'], '/icon-512.png': ['image/png', 'max-age=86400'], '/icon-maskable-512.png': ['image/png', 'max-age=86400'], '/apple-touch-icon.png': ['image/png', 'max-age=86400'] };
     if (M === 'GET' && PWA[p]) { try { const b = fs.readFileSync(path.join(ROOT, 'public', p.slice(1))); const h = { 'Content-Type': PWA[p][0], 'Cache-Control': PWA[p][1], 'Content-Length': b.length }; if (p === '/sw.js') h['Service-Worker-Allowed'] = '/'; res.writeHead(200, h); return res.end(b); } catch (e) { return send(res, 404, { ok: false }); } }
     // [PWA 20261205] end
+    // [TIMELINE 20261205] begin: static Ouroboros/timeline assets from public/
+    if (M === 'GET' && (p === '/revisions.json' || p === '/ouroboros.js')) {
+      try {
+        const b = fs.readFileSync(path.join(ROOT, 'public', p.slice(1)));
+        const type = p.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'application/json; charset=utf-8';
+        res.writeHead(200, { 'Content-Type': type, 'Cache-Control': p.endsWith('.json') ? 'no-store' : 'no-cache' });
+        return res.end(b);
+      } catch (e) { return send(res, 404, { ok: false }); }
+    }
+    // [TIMELINE 20261205] end
     if (M === 'GET' && ['/favicon.ico', '/favicon.svg', '/icon.png'].includes(p)) { const f = { '/favicon.ico': ['public/favicon.ico', 'image/x-icon'], '/favicon.svg': ['public/favicon.svg', 'image/svg+xml'], '/icon.png': ['public/icon.png', 'image/png'] }[p]; try { const b = fs.readFileSync(path.join(ROOT, f[0])); res.writeHead(200, { 'Content-Type': f[1], 'Cache-Control': 'max-age=86400' }); return res.end(b); } catch (e) { return send(res, 404, { ok: false }); } }
     if (M === 'GET' && p === '/api/alive') return send(res, 200, { ok: true, pid: process.pid });
     if (M === 'GET' && p === '/api/models') return send(res, 200, { ok: true, models: await ollamaTags() });
@@ -387,7 +397,7 @@ const server = http.createServer(async (req, res) => {
 });
 server.requestTimeout = 0; server.headersTimeout = 30000;
 server.listen(PORT, HOST, async () => {
-  log(`Mosh listening on http://${HOST}:${PORT} pid ${process.pid}`);
+  log(`MOSCH listening on http://${HOST}:${PORT} pid ${process.pid}`);
   const s = readJSON(SNAP_FILE, null);
   if (s && ['paused', 'pausing', 'restoring'].includes(s.status)) { log('stale pause snapshot found at startup -> restoring now'); restore('app start: stale paused snapshot').then(r => log('startup restore', JSON.stringify(r).slice(0, 300))); }
 });

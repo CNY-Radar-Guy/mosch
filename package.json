@@ -1,7 +1,7 @@
 {
-  "name": "mosh",
+  "name": "mosch",
   "version": "0.1.0",
-  "description": "Local web chat interface for swapping Ollama models, with pause-and-restore of external AI agents and owner-only voice input.",
+  "description": "MOSCH: local web chat interface for swapping Ollama models, with pause-and-restore of external AI agents and owner-only voice input.",
   "license": "MIT",
   "private": false,
   "main": "server.js",

@@ -1,6 +1,6 @@
 {
-  "name": "Mosh",
-  "short_name": "Mosh",
+  "name": "MOSCH",
+  "short_name": "MOSCH",
   "description": "Chat with your local Ollama models",
   "id": "/",
   "start_url": "/",

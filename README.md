@@ -1,18 +1,18 @@
-# Mosh
+# MOSCH
 
 **A local web chat for swapping Ollama models, that can also pause and restore the other AI agents on your GPU.**
 
-Mosh is a small, dependency-free Node.js app. Open it in a browser, pick any model you have in [Ollama](https://ollama.com), and chat. Create several "bots" (a model plus a system prompt and settings), stream replies with timing stats, and talk to it by voice. When a big model needs the whole GPU, one button pauses an external agent service, unloads other models, and brings everything back afterwards.
+MOSCH is a small, dependency-free Node.js app. Open it in a browser, pick any model you have in [Ollama](https://ollama.com), and chat. Create several "bots" (a model plus a system prompt and settings), stream replies with timing stats, and talk to it by voice. When a big model needs the whole GPU, one button pauses an external agent service, unloads other models, and brings everything back afterwards.
 
-## What makes Mosh different
+## What makes MOSCH different
 
-Open WebUI, text-generation-webui, Jan, LM Studio and llama-swap are good at running and switching models. Mosh is built for a machine that is *also* running other always-on AI services.
+Open WebUI, text-generation-webui, Jan, LM Studio and llama-swap are good at running and switching models. MOSCH is built for a machine that is *also* running other always-on AI services.
 
 | | Status |
 |---|---|
 | **Pauses and restores external agent services, not just models.** Pause a home-assistant-style agent (for example Uriel) to free the GPU, with selective keep-alives so critical services (smoke-alarm detection, voice ID, speech-to-text) keep running. llama-swap only manages models it launches itself. | **Built.** Agent state preservation (snapshot of the agent's own state before a pause) is **planned**. |
 | **Voice-first, conversational layout** modeled on Grok Bot, with owner-only voice verification. | **Built:** voice input with an owner-only check. A fuller voice-first layout and read-aloud replies are **planned**. |
-| **Weekly self-improving loop.** Gathers public feedback from X, Reddit, Hugging Face, Discord and GitHub, weights it by frequency, severity and credibility, then proposes changes with a cited revision log and an interactive, clickable timeline graph. | **Planned.** |
+| **Ouroboros**, a self-improving loop every three days. Gathers public feedback from X, Reddit, Hugging Face, Discord and GitHub, weights it by frequency, severity and credibility, proposes changes for approval, and appends to the header timeline with a cited revision log and an interactive, clickable timeline graph. The scheduler is not built yet. | **Planned.** |
 | **Home-automation and agent ecosystem integration:** code maps (Graphify), home robots (robot rover, robot vacuum), mesh radio, Wi-Fi presence sensing. | **Planned.** |
 
 Built today: model swap, pause and restore with a safety guard and heartbeat auto-restore, keep-alive of selected services, voice input with an owner-only check, and an installable PWA. Everything marked planned does not exist yet.
@@ -25,7 +25,7 @@ Built today: model swap, pause and restore with a safety guard and heartbeat aut
   - Stops the agent's main process and its non-essential child processes, and unloads other Ollama models, so the chosen model gets the GPU.
   - **Safety guard:** pause is refused if the agent reports that a connected robot is armed, exploring, mapping or being driven, or if its status can't be read.
   - **Keep-alives:** services on your keep list (and Ollama) are never stopped.
-  - **Auto-restore:** the browser tab sends heartbeats; if they stop (tab closed, or about 50 s with no heartbeat), Mosh relaunches the agent and reloads the models that were loaded before. A detached watchdog restores if Mosh itself dies, and a stale pause is restored at startup.
+  - **Auto-restore:** the browser tab sends heartbeats; if they stop (tab closed, or about 50 s with no heartbeat), MOSCH relaunches the agent and reloads the models that were loaded before. A detached watchdog restores if MOSCH itself dies, and a stale pause is restored at startup.
 - **Voice-first input with an owner-only check.** Audio goes to a speaker-verification service first, and only an explicit accept from an enrolled profile is transcribed. If the check service is down, audio is dropped (fail closed).
 - **Installable PWA** with a manifest, icons and a service worker (the shell is cached, `/api` never is).
 
@@ -35,14 +35,14 @@ Requirements: Node.js 18 or newer, and [Ollama](https://ollama.com) running with
 
 ```bash
 git clone <this repo>
-cd mosh
+cd mosch
 cp .env.example .env     # optional; edit as needed
 node server.js
 ```
 
 Open `http://localhost:8790`. The microphone needs `localhost` or HTTPS. Text chat works from any browser that can reach the server.
 
-By default Mosh listens on `127.0.0.1` only. To reach it from other devices, set `MOSH_HOST=0.0.0.0` on a network you trust. Mosh has no login of its own.
+By default MOSCH listens on `127.0.0.1` only. To reach it from other devices, set `MOSH_HOST=0.0.0.0` on a network you trust. MOSCH has no login of its own.
 
 ### Configuration
 
@@ -73,7 +73,7 @@ Pause and restore currently uses PowerShell, so it is Windows only. Chat, voice 
 
 ### Install as an app
 
-Open Mosh in a Chromium-based browser or Safari and use "Install app" or "Add to Home Screen". Installing on a phone needs HTTPS (or `localhost`).
+Open MOSCH in a Chromium-based browser or Safari and use "Install app" or "Add to Home Screen". Installing on a phone needs HTTPS (or `localhost`).
 
 ## Roadmap
 
@@ -89,7 +89,7 @@ All of these are planned and not built yet:
 
 ## Security notes
 
-- Mosh has no authentication. Keep the default local-only bind, or put it behind a VPN or reverse proxy you control.
+- MOSCH has no authentication. Keep the default local-only bind, or put it behind a VPN or reverse proxy you control.
 - Chat history is stored in plain JSON under `MOSH_DATA`. Do not commit that folder (it is in `.gitignore`).
 - Voice input only works with a speaker-verification service you provide, and fails closed without it.
 

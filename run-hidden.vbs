@@ -1,4 +1,4 @@
-' Runs the Mosh server with no window and waits, so a scheduled task can restart it on failure.
+' Runs the MOSCH server with no window and waits, so a scheduled task can restart it on failure.
 ' Uses the folder this script lives in; requires node.exe on PATH.
 Set sh = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")

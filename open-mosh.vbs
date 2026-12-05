@@ -1,4 +1,4 @@
-' Mosh desktop shortcut helper: make sure the Mosh server is up (start the Mosh-App task if not), then open it.
+' MOSCH desktop shortcut helper: make sure the MOSCH server is up (start the Mosh-App task if not), then open it.
 Set sh = CreateObject("WScript.Shell")
 Function Alive()
   Alive = False
