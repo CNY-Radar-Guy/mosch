@@ -567,37 +567,48 @@
     var h2 = document.querySelector('#msgs .empty h2');
     var compact = !h2;
     var narrow = window.innerWidth <= 700;
-    var topClear = narrow ? 8 : 14;
-    var botClear = narrow ? 10 : 16;
+    /* [TORUS-CENTER 20261205] begin */
+    var topClear = narrow ? 10 : 16; /* keep clear of Thinking / Read aloud */
+    var gap = narrow ? 16 : 18;      /* tidy gap above the heading (12–24px) */
     var ceiling = tabsBottom + topClear;
-    var floor;
-    if (h2) {
-      floor = h2.getBoundingClientRect().top - botClear;
-    } else {
+    var size = compact ? (narrow ? 62 : 86) : (narrow ? 134 : 240);
+    var topPx = ceiling;
+    var empty = document.querySelector('#msgs .empty');
+    if (h2 && empty) {
       var msgs = $('msgs');
-      var mr = msgs ? msgs.getBoundingClientRect() : mainR;
-      floor = Math.min(mr.top + (narrow ? 110 : 160), mr.bottom - 8);
+      var msgsTop = msgs ? msgs.getBoundingClientRect().top : mainR.top;
+      var desired = topPx + size + gap;
+      empty.style.marginTop = Math.max(0, desired - msgsTop) + 'px';
+      var delta = h2.getBoundingClientRect().top - desired;
+      if (Math.abs(delta) > 0.5) empty.style.marginTop = Math.max(0, desired - msgsTop - delta) + 'px';
     }
-    var avail = Math.max(64, floor - ceiling);
-    var idealSize = narrow ? 112 : 200;
-    var idealGap = narrow ? 120 : 320;
-    var size, topPx, gap;
-    if (!compact && avail >= idealSize + idealGap) {
-      size = idealSize;
-      gap = idealGap;
-      topPx = floor - gap - size;
-    } else if (!compact) {
-      size = Math.min(idealSize, Math.max(narrow ? 88 : 150, avail * 0.58));
-      gap = Math.max(botClear, avail - size);
-      topPx = ceiling;
-      if (topPx + size + botClear > floor) size = Math.max(narrow ? 80 : 120, floor - topPx - botClear);
-    } else {
-      size = narrow ? 52 : 72;
-      topPx = ceiling;
+    function textCenterX(el) {
+      if (!el) return null;
+      try {
+        var range = document.createRange();
+        if (el.childNodes.length) range.selectNodeContents(el);
+        else range.selectNode(el);
+        var rects = range.getClientRects();
+        if (rects && rects.length) {
+          var L = rects[0].left, R = rects[0].right, i;
+          for (i = 1; i < rects.length; i++) {
+            if (rects[i].left < L) L = rects[i].left;
+            if (rects[i].right > R) R = rects[i].right;
+          }
+          return (L + R) / 2;
+        }
+      } catch (e) {}
+      var r = el.getBoundingClientRect();
+      return (r.left + r.right) / 2;
     }
-    if (topPx < ceiling) topPx = ceiling;
-    var leftPx = mainR.left + (mainR.width - size) / 2;
-    if (narrow) leftPx = mainR.left + Math.max(8, (mainR.width - size) / 2);
+    var anchor = h2 || $('botTitle');
+    var cx = textCenterX(anchor);
+    if (cx == null) cx = mainR.left + mainR.width / 2;
+    var leftPx = cx - size / 2;
+    var minL = mainR.left + 8, maxL = mainR.right - size - 8;
+    if (leftPx < minL) leftPx = minL;
+    if (leftPx > maxL) leftPx = maxL;
+    /* [TORUS-CENTER 20261205] end */
     logo.style.left = (leftPx - mainR.left) + 'px';
     logo.style.top = (topPx - mainR.top) + 'px';
     logo.style.width = size + 'px';
