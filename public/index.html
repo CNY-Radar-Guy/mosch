@@ -65,6 +65,17 @@ header.drop{background:#13203a}
 }
 /* [TIMELINE 20261205] end */
 /* [OUROBOROS 20261205] end */
+
+/* [TORUS-MOVE 20261205] begin */
+main{position:relative}
+#ouroLogo{position:absolute;z-index:9;cursor:pointer;background:transparent;border:0;padding:0;line-height:0;margin:0;filter:drop-shadow(0 0 10px rgba(63,169,255,.55)) drop-shadow(0 0 22px rgba(255,210,122,.28));transform-origin:center center}
+#ouroLogo canvas{display:block;width:100%;height:100%;pointer-events:none}
+#ouroLogo.ouro-logo-compact{filter:drop-shadow(0 0 6px rgba(63,169,255,.6)) drop-shadow(0 0 12px rgba(255,210,122,.3))}
+.ouro-bar,.ouro-panel,.ouro-panel-inner,#ouroTl{max-width:100%;min-width:0;box-sizing:border-box}
+#msgs .empty{margin-top:clamp(420px, 62vh, 680px)}
+@media (max-width:700px){#msgs .empty{margin-top:clamp(140px, 32vh, 240px)}}
+/* [TORUS-MOVE 20261205] end */
+
 .msgs{flex:1;overflow:auto;padding:22px 0}
 .msg{max-width:820px;margin:0 auto 18px;padding:0 22px}
 .msg.user .b{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:10px 14px;margin-left:auto;width:fit-content;max-width:85%;white-space:pre-wrap}
@@ -107,7 +118,6 @@ details.th{color:var(--mut);font-size:13px;margin-bottom:6px}details.th pre{whit
       <!-- [TIMELINE 20261205] begin -->
       <div id="ouroBar" class="ouro-bar">
         <button type="button" id="ouroToggle" class="ouro-toggle" aria-expanded="false" aria-controls="ouroPanel" title="Ouroboros timeline">
-          <canvas id="ouroMini" width="44" height="44" aria-hidden="true"></canvas>
           <span class="ouro-label">Ouroboros</span>
           <span id="ouroDots" class="ouro-dots" aria-hidden="true"></span>
           <span class="ouro-hint">timeline</span>
@@ -131,6 +141,9 @@ details.th{color:var(--mut);font-size:13px;margin-bottom:6px}details.th pre{whit
       <label class="pill" title="Read replies aloud"><input type="checkbox" id="tts" style="vertical-align:middle"> Read aloud</label>
       </div>
     </header>
+      <!-- [TORUS-MOVE 20261205] begin -->
+      <button type="button" id="ouroLogo" class="ouro-logo" title="Ouroboros timeline" aria-label="Open Ouroboros timeline"><canvas id="ouroMini" width="400" height="400" aria-hidden="true"></canvas></button>
+      <!-- [TORUS-MOVE 20261205] end -->
     <div class="msgs" id="msgs"></div>
     <div class="composer">
       <div class="box">
@@ -194,17 +207,27 @@ async function delBot(){const b=cur();if(b&&confirm('Delete "'+b.name+'" and its
 async function clearChat(){const b=cur();if(b&&confirm('Clear this conversation?')){await api('/api/bots/'+b.id+'/messages',{method:'DELETE'});selectBot(b.id)}}
 const inp=$('#inp');inp.oninput=()=>{inp.style.height='auto';inp.style.height=Math.min(200,inp.scrollHeight)+'px'};
 inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}};$('#sendBtn').onclick=()=>busy&&ctrl?ctrl.abort():sendMsg();
+
+// [TORUS-MOVE 20261205] begin: activity signal for the Ouroboros torus (no server changes)
+window.__moschActivity = window.__moschActivity || { phase: 'idle', tps: 0, at: 0 };
+function moschActivity(phase, extra) {
+  var o = window.__moschActivity;
+  o.phase = phase; o.at = performance.now();
+  if (extra) { if (extra.tps != null) o.tps = extra.tps; if (extra.thinking != null) o.thinking = extra.thinking; }
+  try { window.dispatchEvent(new CustomEvent('mosch-activity', { detail: { phase: phase, tps: o.tps, thinking: !!o.thinking } })); } catch (e) {}
+}
+// [TORUS-MOVE 20261205] end
 async function sendMsg(textArg,via){const text=(textArg??inp.value).trim();if(!text||busy||!active)return;if(textArg==null){inp.value='';inp.oninput()}
- busy=true;$('#sendBtn').textContent='■';const box=$('#msgs');if(box.querySelector('.empty'))box.innerHTML='';box.insertAdjacentHTML('beforeend',msgHTML({role:'user',content:text,via}));
+ busy=true;$('#sendBtn').textContent='■';/* [TORUS-MOVE 20261205] */moschActivity('start',{tps:0});var _ouroTokAt=[];const box=$('#msgs');if(box.querySelector('.empty'))box.innerHTML='';box.insertAdjacentHTML('beforeend',msgHTML({role:'user',content:text,via}));
  box.insertAdjacentHTML('beforeend',`<div class="msg assistant"><details class="th" style="display:none"><summary>Thinking…</summary><pre></pre></details><div class="b"><span style="color:var(--mut)">…</span></div><div class="meta"></div></div>`);
  const el=box.lastElementChild,bEl=el.querySelector('.b'),th=el.querySelector('details'),thp=th.querySelector('pre');box.scrollTop=1e9;let acc='',t0=performance.now();hint('Waiting for '+cur().model+' (first reply after a model switch can take a while to load)…');
  ctrl=new AbortController();try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({botId:active,text,think:$('#think').checked,via}),signal:ctrl.signal});
   if(!r.ok||!r.body){const j=await r.json().catch(()=>({}));throw new Error(j.error||'HTTP '+r.status)}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);if(!line.trim())continue;const ev=JSON.parse(line);
-   if(ev.t==='think'){th.style.display='';thp.textContent+=ev.c}else if(ev.t==='tok'){acc+=ev.c;bEl.innerHTML=md(acc);hint('')}else if(ev.t==='info'){hint(ev.c)}else if(ev.t==='error'){throw new Error(ev.c)}
-   else if(ev.t==='done'){const m=ev.meta;th.querySelector('summary').textContent='Thought process';el.querySelector('.meta').textContent=[m.model,(m.ms/1000).toFixed(1)+' s',m.first_token_ms!=null?'first token '+(m.first_token_ms/1000).toFixed(1)+' s':'',m.tok_s?m.tok_s+' tok/s':'',m.think?'thinking on':''].filter(Boolean).join(' · ');if($('#tts').checked)speak(acc)}}
+   if(ev.t==='think'){th.style.display='';thp.textContent+=ev.c;/* [TORUS-MOVE 20261205] */moschActivity('thinking')}else if(ev.t==='tok'){acc+=ev.c;bEl.innerHTML=md(acc);hint('');/* [TORUS-MOVE 20261205] */(function(c){var n=performance.now(),k=Math.max(1,Math.round((c||'').length/4));for(var i=0;i<k;i++)_ouroTokAt.push(n);_ouroTokAt=_ouroTokAt.filter(function(t){return n-t<1000});moschActivity('stream',{tps:_ouroTokAt.length});})(ev.c)}else if(ev.t==='info'){hint(ev.c)}else if(ev.t==='error'){throw new Error(ev.c)}
+   else if(ev.t==='done'){const m=ev.meta;/* [TORUS-MOVE 20261205] */moschActivity('done',{tps:m&&m.tok_s||0});th.querySelector('summary').textContent='Thought process';el.querySelector('.meta').textContent=[m.model,(m.ms/1000).toFixed(1)+' s',m.first_token_ms!=null?'first token '+(m.first_token_ms/1000).toFixed(1)+' s':'',m.tok_s?m.tok_s+' tok/s':'',m.think?'thinking on':''].filter(Boolean).join(' · ');if($('#tts').checked)speak(acc)}}
    box.scrollTop=1e9}}catch(e){hint(e.message==='The user aborted a request.'||e.name==='AbortError'?'Stopped.':'Error: '+e.message,'err');if(!acc)bEl.innerHTML='<span style="color:var(--red)">No reply.</span>'}
- busy=false;ctrl=null;$('#sendBtn').textContent='↑';refreshStatus()}
+ /* [TORUS-MOVE 20261205] */if(window.__moschActivity&&window.__moschActivity.phase!=='idle'&&window.__moschActivity.phase!=='done')moschActivity('done');busy=false;ctrl=null;$('#sendBtn').textContent='↑';refreshStatus()}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/```[\s\S]*?```/g,' code block ').slice(0,4000));speechSynthesis.speak(u)}catch(e){}}
 // ---- voice: record -> backend verifies speaker (fail closed) -> whisper -> send
 let rec=null,chunks=[],stopTimer=null;

@@ -78,8 +78,10 @@
     return { pts: pts, edges: edges };
   }
 
-  var meshLo = buildMesh(12, 6, false);
-  var meshHi = buildMesh(26, 10, true);
+  var meshLo = buildMesh(14, 8, false);
+  var meshHi = buildMesh(32, 12, true);
+  /* [TORUS-MOVE 20261205] finer hero mesh for the floating logo */
+  var meshHero = buildMesh(48, 18, true);
 
   function project(p, ax, ay, bob, w, h) {
     var cy = Math.cos(ax), sy = Math.sin(ax);
@@ -104,10 +106,13 @@
     var soft = !fine;
     var reduced = !!opt.reduced;
     var t = reduced ? 0 : (opt.t || 0);
-    var mesh = fine ? meshHi : meshLo;
-    var ax = 0.55 + (reduced ? 0 : Math.sin(t * 0.35) * 0.04);
+    var intensity = reduced ? 0 : (opt.intensity || 0);
+    if (intensity < 0) intensity = 0; if (intensity > 1) intensity = 1;
+    var bright = 1 + 0.85 * intensity;
+    var mesh = opt.hero ? meshHero : (fine ? meshHi : meshLo);
+    var ax = 0.55 + (reduced ? 0 : Math.sin(t * 0.35) * (0.04 + 0.03 * intensity));
     var ay = reduced ? 0.7 : t * 0.45;
-    var bob = reduced ? 0 : Math.sin(t * 0.9) * 0.04;
+    var bob = reduced ? 0 : Math.sin(t * 0.9) * (0.04 + 0.035 * intensity);
     var flow = reduced ? 0 : t * 1.15;
     var i, a, b, pa, pb, mid, alpha, lw, colA, colB, k, segs;
 
@@ -122,7 +127,30 @@
     var proj = [];
     for (i = 0; i < mesh.pts.length; i++) proj[i] = project(mesh.pts[i], ax, ay, bob, w, h);
 
-    var list = [];
+    var list = [], dMin = 1e9, dMax = -1e9;
+    for (i = 0; i < proj.length; i++) {
+      if (proj[i].depth < dMin) dMin = proj[i].depth;
+      if (proj[i].depth > dMax) dMax = proj[i].depth;
+    }
+    var dSpan = (dMax - dMin) || 1;
+    function nearness(depth) {
+      return Math.pow((dMax - depth) / dSpan, 1.35);
+    }
+    function shadeColor(col, near) {
+      // mix toward deep space on far edges; lift toward white on the front
+      var darkR = 6, darkG = 10, darkB = 24;
+      var k = 0.22 + 0.78 * near;
+      var r = darkR + (col[0] - darkR) * k;
+      var g = darkG + (col[1] - darkG) * k;
+      var b = darkB + (col[2] - darkB) * k;
+      if (near > 0.62) {
+        var lift = (near - 0.62) / 0.38 * 0.28 * bright;
+        r = r + (255 - r) * lift;
+        g = g + (255 - g) * lift;
+        b = b + (255 - b) * lift;
+      }
+      return [r | 0, g | 0, b | 0];
+    }
     for (i = 0; i < mesh.edges.length; i++) {
       a = mesh.edges[i][0]; b = mesh.edges[i][1];
       list.push({ a: a, b: b, z: (proj[a].depth + proj[b].depth) * 0.5 });
@@ -131,27 +159,31 @@
 
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    var baseW = fine ? 1.15 : 0.85;
-    var glowW = fine ? 3.2 : 2.1;
-    segs = fine ? 3 : 2;
+    var hero = !!opt.hero;
+    var baseW0 = (hero ? 1.05 : fine ? 1.15 : 0.85) * (1 + 0.25 * intensity);
+    var glowW0 = (hero ? 3.6 : fine ? 3.2 : 2.1) * (1 + 0.45 * intensity);
+    segs = hero ? 3 : (fine ? 3 : 2);
 
     for (i = 0; i < list.length; i++) {
       pa = proj[list[i].a];
       pb = proj[list[i].b];
       mid = (pa.depth + pb.depth) * 0.5;
-      alpha = fine ? (0.22 + 0.72 * (3.6 - mid) / 2.2) : (0.18 + 0.55 * (3.6 - mid) / 2.2);
-      if (alpha < 0.06) continue;
-      if (alpha > 0.95) alpha = 0.95;
-      colA = heatAt(pa.v, flow, soft);
-      colB = heatAt(pb.v, flow, soft);
-      // faint glow pass
-      ctx.beginPath();
-      ctx.moveTo(pa.x, pa.y);
-      ctx.lineTo(pb.x, pb.y);
-      ctx.strokeStyle = cssRgb(colA, alpha * 0.22);
-      ctx.lineWidth = glowW;
-      ctx.stroke();
-      // colored segments along the edge
+      var near = nearness(mid);
+      alpha = (0.06 + 0.92 * near) * bright;
+      if (alpha < 0.05) continue;
+      if (alpha > 0.98) alpha = 0.98;
+      colA = shadeColor(heatAt(pa.v, flow, soft), nearness(pa.depth));
+      colB = shadeColor(heatAt(pb.v, flow, soft), nearness(pb.depth));
+      var lw = baseW0 * (0.55 + 0.7 * near);
+      // glow only on nearer edges to keep the 30fps budget
+      if (near > 0.42) {
+        ctx.beginPath();
+        ctx.moveTo(pa.x, pa.y);
+        ctx.lineTo(pb.x, pb.y);
+        ctx.strokeStyle = cssRgb(colA, alpha * (hero ? 0.28 : 0.22));
+        ctx.lineWidth = glowW0 * (0.5 + 0.6 * near);
+        ctx.stroke();
+      }
       for (k = 0; k < segs; k++) {
         var t0 = k / segs, t1 = (k + 1) / segs;
         var x0 = pa.x + (pb.x - pa.x) * t0, y0 = pa.y + (pb.y - pa.y) * t0;
@@ -166,19 +198,21 @@
         ctx.moveTo(x0, y0);
         ctx.lineTo(x1, y1);
         ctx.strokeStyle = cssRgb(c, alpha);
-        ctx.lineWidth = baseW;
+        ctx.lineWidth = lw;
         ctx.stroke();
       }
     }
 
-    if (fine) {
+    if (fine || hero) {
       for (i = 0; i < proj.length; i++) {
         a = proj[i];
-        alpha = 0.35 + 0.55 * (3.6 - a.depth) / 2.2;
-        if (alpha < 0.2) continue;
+        var nearV = nearness(a.depth);
+        if (nearV < 0.22) continue;
+        var vr = (hero ? 1.35 : 1.05) * (0.55 + 1.15 * nearV) * (1 + 0.2 * intensity);
+        var vcol = shadeColor(heatAt(a.v, flow, soft), nearV);
         ctx.beginPath();
-        ctx.arc(a.x, a.y, 1.15, 0, Math.PI * 2);
-        ctx.fillStyle = cssRgb(heatAt(a.v, flow, soft), Math.min(1, alpha + 0.15));
+        ctx.arc(a.x, a.y, vr, 0, Math.PI * 2);
+        ctx.fillStyle = cssRgb(vcol, Math.min(1, 0.45 + 0.55 * nearV * bright));
         ctx.fill();
       }
     }
@@ -230,7 +264,14 @@
     reduced: prefersReduced(),
     t0: performance.now(),
     drag: null,
-    pinch: null
+    pinch: null,
+    /* [TORUS-MOVE 20261205] begin */
+    animT: 0,
+    lastAnim: 0,
+    intensity: 0,
+    targetIntensity: 0,
+    emaTps: 0
+    /* [TORUS-MOVE 20261205] end */
   };
 
   function newestId(revs) {
@@ -462,6 +503,8 @@
     state.open = !!on;
     var bar = $('ouroBar'), tog = $('ouroToggle'), panel = $('ouroPanel');
     if (bar) bar.classList.toggle('open', state.open);
+    placeLogo();
+    requestAnimationFrame(function () { placeLogo(); });
     if (tog) tog.setAttribute('aria-expanded', state.open ? 'true' : 'false');
     if (panel) {
       if (state.open) panel.removeAttribute('hidden');
@@ -484,23 +527,103 @@
     }
   }
 
+  /* [TORUS-MOVE 20261205] begin */
+  function activityTarget() {
+    var a = window.__moschActivity || {};
+    var phase = a.phase || 'idle';
+    if (phase === 'start') return 0.55;
+    if (phase === 'thinking') return 0.7;
+    if (phase === 'stream') {
+      var tps = Number(a.tps) || 0;
+      state.emaTps = state.emaTps * 0.75 + tps * 0.25;
+      var n = Math.max(0, Math.min(1, state.emaTps / 50));
+      return 0.45 + 0.55 * n;
+    }
+    return 0;
+  }
+  function stepActivity(now) {
+    if (!state.lastAnim) state.lastAnim = now;
+    var dt = Math.max(0, Math.min(0.1, (now - state.lastAnim) / 1000));
+    state.lastAnim = now;
+    state.targetIntensity = activityTarget();
+    var tau = state.targetIntensity > state.intensity ? 0.28 : 1.5;
+    var k = 1 - Math.exp(-dt / tau);
+    state.intensity += (state.targetIntensity - state.intensity) * k;
+    if (state.intensity < 0.002 && state.targetIntensity === 0) state.intensity = 0;
+    var speed = 1 + 2.1 * state.intensity;
+    if (!state.reduced) state.animT += dt * speed;
+    return state.animT;
+  }
+  /* [TORUS-MOVE 20261205] end */
+  /* [TORUS-MOVE 20261205] begin */
+  function placeLogo() {
+    var logo = $('ouroLogo');
+    if (!logo) return;
+    var main = document.querySelector('main');
+    if (!main) return;
+    var mainR = main.getBoundingClientRect();
+    var tabs = document.querySelector('.hdr-tabs');
+    var tabsBottom = tabs ? tabs.getBoundingClientRect().bottom : (document.getElementById('hdr') ? document.getElementById('hdr').getBoundingClientRect().bottom : mainR.top);
+    var h2 = document.querySelector('#msgs .empty h2');
+    var compact = !h2;
+    var narrow = window.innerWidth <= 700;
+    var topClear = narrow ? 8 : 14;
+    var botClear = narrow ? 10 : 16;
+    var ceiling = tabsBottom + topClear;
+    var floor;
+    if (h2) {
+      floor = h2.getBoundingClientRect().top - botClear;
+    } else {
+      var msgs = $('msgs');
+      var mr = msgs ? msgs.getBoundingClientRect() : mainR;
+      floor = Math.min(mr.top + (narrow ? 110 : 160), mr.bottom - 8);
+    }
+    var avail = Math.max(64, floor - ceiling);
+    var idealSize = narrow ? 112 : 200;
+    var idealGap = narrow ? 120 : 320;
+    var size, topPx, gap;
+    if (!compact && avail >= idealSize + idealGap) {
+      size = idealSize;
+      gap = idealGap;
+      topPx = floor - gap - size;
+    } else if (!compact) {
+      size = Math.min(idealSize, Math.max(narrow ? 88 : 150, avail * 0.58));
+      gap = Math.max(botClear, avail - size);
+      topPx = ceiling;
+      if (topPx + size + botClear > floor) size = Math.max(narrow ? 80 : 120, floor - topPx - botClear);
+    } else {
+      size = narrow ? 52 : 72;
+      topPx = ceiling;
+    }
+    if (topPx < ceiling) topPx = ceiling;
+    var leftPx = mainR.left + (mainR.width - size) / 2;
+    if (narrow) leftPx = mainR.left + Math.max(8, (mainR.width - size) / 2);
+    logo.style.left = (leftPx - mainR.left) + 'px';
+    logo.style.top = (topPx - mainR.top) + 'px';
+    logo.style.width = size + 'px';
+    logo.style.height = size + 'px';
+    logo.classList.toggle('ouro-logo-compact', compact);
+    state._logoHero = !compact;
+  }
+  /* [TORUS-MOVE 20261205] end */
   function paint(now, force) {
     if (!force && document.hidden) return;
     if (!force && !state.visible) return;
+    var t = stepActivity(now);
     var mini = $('ouroMini'), hero = $('ouroHero');
-    var t = (now - state.t0) / 1000;
+    var intensity = state.reduced ? 0 : state.intensity;
     if (mini) {
       var r = mini.getBoundingClientRect();
       if (r.width && r.height) {
-        fitCanvas(mini, 22, 22);
-        drawTorus(mini, { fine: false, t: t, reduced: state.reduced });
+        fitCanvas(mini, r.width, r.height);
+        drawTorus(mini, { fine: true, hero: !!state._logoHero, t: t, reduced: state.reduced, intensity: intensity });
       }
     }
     if (state.open && hero) {
       var hr = hero.getBoundingClientRect();
       if (hr.width && hr.height) {
         fitCanvas(hero, Math.max(80, hr.width), Math.max(80, hr.height));
-        drawTorus(hero, { fine: true, t: t, reduced: state.reduced });
+        drawTorus(hero, { fine: true, t: t, reduced: state.reduced, intensity: intensity });
       }
     }
   }
@@ -535,7 +658,9 @@
   function onPointer(e) {
     if (!state.open) return;
     var bar = $('ouroBar');
-    if (bar && !bar.contains(e.target)) setOpen(false);
+    var logo = $('ouroLogo');
+    if ((bar && bar.contains(e.target)) || (logo && (logo === e.target || logo.contains(e.target)))) return;
+    setOpen(false);
   }
 
   async function init() {
@@ -559,11 +684,23 @@
     }
     var tog = $('ouroToggle');
     if (tog) tog.addEventListener('click', function () { setOpen(!state.open); });
+    /* [TORUS-MOVE 20261205] begin */
+    var logo = $('ouroLogo');
+    if (logo) logo.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); setOpen(!state.open); });
+    window.addEventListener('mosch-activity', function () { state._staticDrawn = false; });
+    /* [TORUS-MOVE 20261205] end */
     var close = $('ouroClose');
     if (close) close.addEventListener('click', function (e) { e.stopPropagation(); setOpen(false); });
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onPointer);
-    window.addEventListener('resize', function () { if (state.open) drawTimeline(); state._staticDrawn = false; });
+    window.addEventListener('resize', function () { placeLogo(); if (state.open) drawTimeline(); state._staticDrawn = false; });
+    /* [TORUS-MOVE 20261205] begin */
+    placeLogo();
+    var msgs = $('msgs');
+    if (msgs && typeof MutationObserver === 'function') {
+      new MutationObserver(function () { placeLogo(); }).observe(msgs, { childList: true, subtree: true });
+    }
+    /* [TORUS-MOVE 20261205] end */
     if (typeof IntersectionObserver === 'function') {
       var io = new IntersectionObserver(function (ents) {
         state.visible = !!(ents[0] && ents[0].isIntersecting);
@@ -575,7 +712,7 @@
       if (!document.hidden) { state._staticDrawn = false; paint(performance.now(), true); }
     });
     var mini = $('ouroMini');
-    if (mini) fitCanvas(mini, 22, 22);
+    if (mini) { var lr = mini.getBoundingClientRect(); fitCanvas(mini, lr.width || 36, lr.height || 36); }
     paint(performance.now(), true);
     state.raf = requestAnimationFrame(loop);
   }
