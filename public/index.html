@@ -82,20 +82,25 @@ main{position:relative}
 /* [TORUS-CENTER 20261205] end */
 /* [TORUS-FIX3 20261205] begin: CSS-center the torus in the same column as the heading; sit tight under the top bar */
 #ouroStage,#msgs{scrollbar-gutter:stable}
-#ouroStage{display:flex;justify-content:center;align-items:flex-start;width:100%;box-sizing:border-box;padding:4px 0 0;margin:0;pointer-events:none;flex-shrink:0;position:relative;z-index:9;overflow-y:auto}
+#ouroStage{display:flex;justify-content:center;align-items:flex-start;width:100%;box-sizing:border-box;padding:4px 0 0;margin:0;pointer-events:none;flex-shrink:0;position:relative;z-index:9;overflow:visible;background:transparent;border:0;box-shadow:none}
 #ouroStage.ouro-stage-compact{height:0;padding:0;overflow:visible}
-#ouroLogo{position:relative;left:auto;top:auto;z-index:9;cursor:pointer;background:transparent;border:0;padding:0;line-height:0;margin:0 auto;pointer-events:auto;width:min(300px, calc(100% - 16px));height:auto;aspect-ratio:1/1;max-width:100%;filter:drop-shadow(0 0 10px rgba(63,169,255,.55)) drop-shadow(0 0 22px rgba(255,210,122,.28));transform-origin:center center}
-#ouroLogo canvas{display:block;width:100%;height:100%;pointer-events:none}
-#ouroLogo.ouro-logo-compact{width:min(108px, calc(100% - 16px));filter:drop-shadow(0 0 6px rgba(63,169,255,.6)) drop-shadow(0 0 12px rgba(255,210,122,.3))}
+#ouroLogo{position:relative;left:auto;top:auto;z-index:9;cursor:pointer;background:transparent;border:0;outline:0;box-shadow:none;padding:0;line-height:0;margin:0 auto;pointer-events:auto;width:min(270px, calc(100% - 16px));height:auto;aspect-ratio:1/1;max-width:100%;overflow:visible;filter:drop-shadow(0 0 10px rgba(63,169,255,.55)) drop-shadow(0 0 22px rgba(255,210,122,.28));transform-origin:center center;-webkit-tap-highlight-color:transparent}
+#ouroLogo canvas{display:block;width:100%;height:auto;aspect-ratio:1/1;pointer-events:none;background:transparent;border:0;outline:0;box-shadow:none}
+#ouroLogo.ouro-logo-compact{width:min(97px, calc(100% - 16px));height:auto;filter:drop-shadow(0 0 6px rgba(63,169,255,.6)) drop-shadow(0 0 12px rgba(255,210,122,.3))}
 #ouroStage.ouro-stage-compact #ouroLogo{margin-top:4px}
+#ouroLogo:focus{outline:0;box-shadow:none}
+#ouroLogo:focus-visible{filter:drop-shadow(0 0 14px rgba(63,169,255,.9)) drop-shadow(0 0 28px rgba(255,210,122,.5))}
 #msgs:has(.empty){padding-top:0}
 #msgs .empty{margin-top:8px}
 #msgs .empty h2{margin:0 0 6px}
 @media (max-width:700px){
-  #ouroLogo{width:min(168px, calc(100% - 16px))}
-  #ouroLogo.ouro-logo-compact{width:min(78px, calc(100% - 16px))}
+  #ouroLogo{width:min(151px, calc(100% - 16px));height:auto}
+  #ouroLogo.ouro-logo-compact{width:min(70px, calc(100% - 16px));height:auto}
 }
 /* [TORUS-FIX3 20261205] end */
+/* [TORUS-STEADY 20261205] begin: 10% smaller; no box; overflow visible so the drop-shadow cannot toggle a scrollbar and flash */
+/* sizes and box-less rules are in the block above */
+/* [TORUS-STEADY 20261205] end */
 /* [PAUSE-LABEL 20261205] begin */
 #pauseBtn,#resumeBtn{white-space:normal;text-align:center;line-height:1.25;max-width:100%;box-sizing:border-box}
 /* [PAUSE-LABEL 20261205] end */

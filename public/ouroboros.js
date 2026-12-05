@@ -99,7 +99,7 @@
 
   function drawTorus(canvas, opt) {
     if (!canvas) return;
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: true }) || canvas.getContext('2d');
     if (!ctx) return;
     var w = canvas.width, h = canvas.height;
     var fine = !!opt.fine;
@@ -116,13 +116,8 @@
     var flow = reduced ? 0 : t * 1.15;
     var i, a, b, pa, pb, mid, alpha, lw, colA, colB, k, segs;
 
+    /* [TORUS-STEADY 20261205] clear to transparent only — no opaque fill, no vignette box */
     ctx.clearRect(0, 0, w, h);
-    var g = ctx.createRadialGradient(w * 0.5, h * 0.52, w * 0.05, w * 0.5, h * 0.5, w * 0.62);
-    g.addColorStop(0, 'rgba(6,10,22,0.55)');
-    g.addColorStop(0.7, 'rgba(4,6,14,0.2)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
 
     var proj = [];
     for (i = 0; i < mesh.pts.length; i++) proj[i] = project(mesh.pts[i], ax, ay, bob, w, h);
@@ -260,12 +255,13 @@
 
   function fitCanvas(c, cssW, cssH) {
     var dpr = Math.min(2, window.devicePixelRatio || 1);
-    var w = Math.max(1, Math.round(cssW * dpr));
-    var h = Math.max(1, Math.round(cssH * dpr));
-    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    /* [TORUS-FIX3 20261205] never write inline CSS size — it stuck at the compact 86px and left the torus off-center */
-    c.style.width = '';
-    c.style.height = '';
+    var cssWr = Math.max(1, Math.round(cssW));
+    var cssHr = Math.max(1, Math.round(cssH));
+    var w = Math.max(1, Math.round(cssWr * dpr));
+    var h = Math.max(1, Math.round(cssHr * dpr));
+    /* [TORUS-STEADY 20261205] assign bitmap size only when it changes; writing canvas.width clears the buffer and flashes */
+    if (c.width !== w) c.width = w;
+    if (c.height !== h) c.height = h;
   }
 
   function parseAt(at) {
@@ -612,6 +608,12 @@
     logo.style.height = '';
     var empty = document.querySelector('#msgs .empty');
     if (empty) empty.style.marginTop = '';
+    /* [TORUS-STEADY 20261205] match msgs scrollbar width with padding, not overflow:auto (that plus drop-shadow strobed) */
+    var msgs = $('msgs');
+    if (msgs && stage) {
+      var sb = Math.max(0, msgs.offsetWidth - msgs.clientWidth);
+      stage.style.paddingRight = sb ? (sb + 'px') : '';
+    }
     state._logoHero = !compact;
     /* [TORUS-FIX3 20261205] end */
   }
@@ -626,8 +628,13 @@
       /* [TORUS-FIX3 20261205] size the bitmap from the logo button, not the canvas's last inline box */
       var wrap = mini.parentElement || mini;
       var r = wrap.getBoundingClientRect();
-      if (r.width && r.height) {
-        fitCanvas(mini, r.width, r.height);
+      var cssW = Math.round(r.width), cssH = Math.round(r.height);
+      /* [TORUS-STEADY 20261205] ignore 1px layout jitter so we never reset canvas.width mid-animation */
+      if (state._lw && Math.abs(cssW - state._lw) <= 1) cssW = state._lw;
+      if (state._lh && Math.abs(cssH - state._lh) <= 1) cssH = state._lh;
+      if (cssW >= 8 && cssH >= 8) {
+        state._lw = cssW; state._lh = cssH;
+        fitCanvas(mini, cssW, cssH);
         drawTorus(mini, { fine: true, hero: !!state._logoHero, t: t, reduced: state.reduced, intensity: intensity });
       }
     }
