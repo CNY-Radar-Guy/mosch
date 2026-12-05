@@ -1,0 +1,89 @@
+{
+  "id": "OB-C001-P2",
+  "cycle": "cycle-001",
+  "created_at": "2026-12-05T15:10:00-05:00",
+  "status": "pending",
+  "priority": 64,
+  "title": "Context meter: show the real context size and how full it is",
+  "cluster": "C3",
+  "cluster_label": "Effective context length is hidden or silently changed",
+  "cluster_score": {
+    "frequency": 4,
+    "seriousness": 4,
+    "credibility": 4,
+    "score": 64
+  },
+  "evidence": [
+    {
+      "item": "c001-i11",
+      "platform": "github",
+      "score": 48,
+      "url": "https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/2250",
+      "title": "MLX models ignore the user-configured context length"
+    },
+    {
+      "item": "c001-i12",
+      "platform": "github",
+      "score": 48,
+      "url": "https://github.com/open-webui/open-webui/issues/27599",
+      "title": "Context compaction never triggers mid-turn, so long tool runs die on the context limit"
+    },
+    {
+      "item": "c001-i18",
+      "platform": "reddit",
+      "score": 24,
+      "url": "https://www.reddit.com/r/ollama/comments/1vzrv2c/",
+      "title": "Most frustrating silent failures with local LLMs"
+    },
+    {
+      "item": "c001-i10",
+      "platform": "github",
+      "score": 16,
+      "url": "https://github.com/janhq/jan/issues/8764",
+      "title": "Context size is silently halved by a reserved parallel slot"
+    },
+    {
+      "item": "c001-i13",
+      "platform": "github",
+      "score": 16,
+      "url": "https://github.com/janhq/jan/issues/8610",
+      "title": "Context shift enabled, but chat still hard-stops at full context"
+    },
+    {
+      "item": "c001-i25",
+      "platform": "x",
+      "score": 8,
+      "url": "https://x.com/i/status/2115100554955264095",
+      "title": "The Linux \"no models\" bug and the 2048 num_ctx trap"
+    }
+  ],
+  "problem": "Several tools silently change or hide the effective context (LM Studio auto-fit, Jan parallel slot halving, Ollama 2048 default, NUM_PARALLEL), so chats get truncated or fail without warning.",
+  "proposed_change": "Show per bot the context size actually in effect (requested num_ctx, else the Ollama default) and, per reply, prompt tokens used out of that size from prompt_eval_count. Warn at 80% and say plainly when older messages will fall out of context.",
+  "files_expected": [
+    "server.js (marked block: pass prompt_eval_count and effective num_ctx in reply meta)",
+    "public/index.html (marked block: meter in the composer area)"
+  ],
+  "risk": "Low. Read-only display.",
+  "agent_impact": "None.",
+  "roadmap": "new",
+  "approval": {
+    "by": null,
+    "at": null,
+    "note": null
+  },
+  "apply": {
+    "patch_dir": "proposals/OB-C001-P2/files",
+    "applied_at": null,
+    "backup": null,
+    "gate_log": null
+  },
+  "history": [
+    {
+      "at": "2026-12-05T15:10:00-05:00",
+      "status": "pending",
+      "priority": 64,
+      "by": "Ouroboros cycle 1",
+      "note": "proposed; needs John's approval"
+    }
+  ]
+}

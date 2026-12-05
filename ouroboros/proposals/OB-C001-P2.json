@@ -3,6 +3,7 @@
   "cycle": "cycle-001",
   "created_at": "2026-12-05T15:10:00-05:00",
   "status": "pending",
+  "priority": 2,
   "title": "Context meter: show the real context size and how full it is",
   "cluster": "C3",
   "cluster_label": "Effective context length is hidden or silently changed",
@@ -80,6 +81,7 @@
     {
       "at": "2026-12-05T15:10:00-05:00",
       "status": "pending",
+      "priority": 2,
       "by": "Ouroboros cycle 1",
       "note": "proposed; needs John's approval"
     }

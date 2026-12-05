@@ -1,0 +1,124 @@
+{
+  "id": "OB-C001-P3",
+  "cycle": "cycle-001",
+  "created_at": "2026-12-05T15:10:00-05:00",
+  "status": "pending",
+  "priority": 60,
+  "title": "Will-it-fit check before loading a model, and a visible CPU-spill badge",
+  "cluster": "C1",
+  "cluster_label": "Memory fit and silent CPU/RAM spill",
+  "cluster_score": {
+    "frequency": 5,
+    "seriousness": 4,
+    "credibility": 3,
+    "score": 60
+  },
+  "evidence": [
+    {
+      "item": "c001-i17",
+      "platform": "reddit",
+      "score": 48,
+      "url": "https://www.reddit.com/r/ollama/comments/1vjvoqb/",
+      "title": "24 GB of VRAM is not really 24 GB for a local LLM"
+    },
+    {
+      "item": "c001-i20",
+      "platform": "reddit",
+      "score": 36,
+      "url": "https://www.reddit.com/r/ollama/comments/1vjfmyr/",
+      "title": "M3 16GB running Ollama is extremely slow"
+    },
+    {
+      "item": "c001-i02",
+      "platform": "github",
+      "score": 32,
+      "url": "https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/2191",
+      "title": "Model reports \"loaded successfully\" when context memory is insufficient"
+    },
+    {
+      "item": "c001-i15",
+      "platform": "github",
+      "score": 32,
+      "url": "https://github.com/Mintplex-Labs/anything-llm/issues/7177",
+      "title": "Desktop backend stops responding during chat on a low-spec Windows PC with Ollama"
+    },
+    {
+      "item": "c001-i19",
+      "platform": "reddit",
+      "score": 24,
+      "url": "https://www.reddit.com/r/ollama/comments/1vq3kzu/",
+      "title": "Why does it use the CPU?"
+    },
+    {
+      "item": "c001-i32",
+      "platform": "huggingface",
+      "score": 24,
+      "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/discussions/8",
+      "title": "VRAM + RAM calculator for every Qwen4-35B-A3B quant"
+    },
+    {
+      "item": "c001-i35",
+      "platform": "huggingface",
+      "score": 12,
+      "url": "https://huggingface.co/JonathanColetti/Qwen3.8-27B-Uncensored-GGUF/discussions/13",
+      "title": "Horrible performance in LM Studio"
+    },
+    {
+      "item": "c001-i36",
+      "platform": "huggingface",
+      "score": 12,
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF/discussions/6",
+      "title": "Add a GPU memory estimator link to the model card"
+    },
+    {
+      "item": "c001-i24",
+      "platform": "x",
+      "score": 8,
+      "url": "https://x.com/i/status/2123030889894469736",
+      "title": "Raising num_ctx to 32K adds 8-16 GB of KV cache and causes thrashing or OOM"
+    },
+    {
+      "item": "c001-i26",
+      "platform": "x",
+      "score": 8,
+      "url": "https://x.com/i/status/2063339808752021964",
+      "title": "LM Studio ROCm backend broken on AMD/Windows; multi-GPU fails"
+    },
+    {
+      "item": "c001-i27",
+      "platform": "x",
+      "score": 8,
+      "url": "https://x.com/i/status/2124800306458558969",
+      "title": "Model loads but is very slow; second GPU makes loading fail"
+    }
+  ],
+  "problem": "The most-reported cluster (11 items on 4 platforms): models load \"successfully\" but spill to CPU or RAM as the KV cache grows, and users only notice extreme slowness.",
+  "proposed_change": "Before sending the first message to a model that is not loaded, estimate weights plus KV cache for the bot context size against free VRAM and warn if it will not fit. After load, if /api/ps shows any CPU share, show a \"partly on CPU\" badge next to the model name with the percentage.",
+  "files_expected": [
+    "server.js (marked block: /api/fit estimate using model size and free VRAM)",
+    "public/index.html (marked block: warning and badge)"
+  ],
+  "risk": "Low to medium: the estimate is approximate and must be labeled as an estimate.",
+  "agent_impact": "Positive: warns before a large load competes with the agent for VRAM. No change to pause-and-restore.",
+  "roadmap": "MOSH-R4",
+  "approval": {
+    "by": null,
+    "at": null,
+    "note": null
+  },
+  "apply": {
+    "patch_dir": "proposals/OB-C001-P3/files",
+    "applied_at": null,
+    "backup": null,
+    "gate_log": null
+  },
+  "history": [
+    {
+      "at": "2026-12-05T15:10:00-05:00",
+      "status": "pending",
+      "priority": 60,
+      "by": "Ouroboros cycle 1",
+      "note": "proposed; needs John's approval"
+    }
+  ]
+}

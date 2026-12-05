@@ -1,0 +1,68 @@
+{
+  "id": "OB-C001-P5",
+  "cycle": "cycle-001",
+  "created_at": "2026-12-05T15:10:00-05:00",
+  "status": "pending",
+  "priority": 48,
+  "title": "Chat history safety: never overwrite a real chat with an empty one, and keep snapshots",
+  "cluster": "C5",
+  "cluster_label": "Chat data safety (silent loss or overwrite)",
+  "cluster_score": {
+    "frequency": 3,
+    "seriousness": 4,
+    "credibility": 4,
+    "score": 48
+  },
+  "evidence": [
+    {
+      "item": "c001-i06",
+      "platform": "github",
+      "score": 40,
+      "url": "https://github.com/SillyTavern/SillyTavern/issues/5941",
+      "title": "Chat load returns HTTP 200 with {} on internal errors, letting the client overwrite a healthy chat"
+    },
+    {
+      "item": "c001-i07",
+      "platform": "github",
+      "score": 32,
+      "url": "https://github.com/janhq/jan/issues/8357",
+      "title": "Model responses disappear when switching between message versions"
+    },
+    {
+      "item": "c001-i14",
+      "platform": "github",
+      "score": 16,
+      "url": "https://github.com/SillyTavern/SillyTavern/issues/5955",
+      "title": "Show visually when data is being saved"
+    }
+  ],
+  "problem": "SillyTavern and Jan users lost chat history when a failed read looked like an empty chat or when switching message versions; users want a visible saved state.",
+  "proposed_change": "Refuse to save a conversation as empty if the stored copy has messages unless the user explicitly cleared it, keep rolling snapshots of the chat state (last 10, one per hour), and show a small \"saved\" tick after each write.",
+  "files_expected": [
+    "server.js (marked block: save guard and snapshot rotation in data/)",
+    "public/index.html (marked block: saved tick)"
+  ],
+  "risk": "Low. MOSCH already writes the state file atomically.",
+  "agent_impact": "None.",
+  "roadmap": "new",
+  "approval": {
+    "by": null,
+    "at": null,
+    "note": null
+  },
+  "apply": {
+    "patch_dir": "proposals/OB-C001-P5/files",
+    "applied_at": null,
+    "backup": null,
+    "gate_log": null
+  },
+  "history": [
+    {
+      "at": "2026-12-05T15:10:00-05:00",
+      "status": "pending",
+      "priority": 48,
+      "by": "Ouroboros cycle 1",
+      "note": "proposed; needs John's approval"
+    }
+  ]
+}

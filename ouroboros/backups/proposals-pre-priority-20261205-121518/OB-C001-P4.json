@@ -1,0 +1,80 @@
+{
+  "id": "OB-C001-P4",
+  "cycle": "cycle-001",
+  "created_at": "2026-12-05T15:10:00-05:00",
+  "status": "pending",
+  "title": "Loop guard for runaway thinking and repeated output",
+  "cluster": "C4",
+  "cluster_label": "Runaway thinking/tool loops and stopping generation",
+  "cluster_score": {
+    "frequency": 4,
+    "seriousness": 4,
+    "credibility": 3,
+    "score": 48
+  },
+  "evidence": [
+    {
+      "item": "c001-i34",
+      "platform": "huggingface",
+      "score": 36,
+      "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF/discussions/59",
+      "title": "Overthinking: model keeps thinking instead of answering"
+    },
+    {
+      "item": "c001-i05",
+      "platform": "github",
+      "score": 32,
+      "url": "https://github.com/Mintplex-Labs/anything-llm/issues/5905",
+      "title": "Inference does not stop when clicking away from an active session"
+    },
+    {
+      "item": "c001-i31",
+      "platform": "huggingface",
+      "score": 24,
+      "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/discussions/32",
+      "title": "Tool calling loops"
+    },
+    {
+      "item": "c001-i33",
+      "platform": "huggingface",
+      "score": 24,
+      "url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/discussions/118",
+      "title": "\"Thinking\" loop issue"
+    },
+    {
+      "item": "c001-i28",
+      "platform": "x",
+      "score": 8,
+      "url": "https://x.com/i/status/2122710276491415904",
+      "title": "\"gemma3 does not support tools\" confuses users"
+    }
+  ],
+  "problem": "Qwen-family users (including the Qwen4-35B-A3B that MOSCH runs) report endless thinking and repeated tool calls; AnythingLLM users report generation that does not stop.",
+  "proposed_change": "Detect when the streamed thinking or answer repeats the same passage several times, show a \"looks like a loop\" notice with a Stop button, and add an optional per-bot thinking budget (stop thinking after N tokens). MOSCH already aborts generation when the tab closes; keep that. No keyboard shortcut changes.",
+  "files_expected": [
+    "public/index.html (marked block: repetition detector and notice)",
+    "server.js (marked block: optional thinking budget)"
+  ],
+  "risk": "Medium: a false positive could stop a valid answer, so it only offers Stop and never stops on its own unless the budget is set.",
+  "agent_impact": "None.",
+  "roadmap": "new",
+  "approval": {
+    "by": null,
+    "at": null,
+    "note": null
+  },
+  "apply": {
+    "patch_dir": "proposals/OB-C001-P4/files",
+    "applied_at": null,
+    "backup": null,
+    "gate_log": null
+  },
+  "history": [
+    {
+      "at": "2026-12-05T15:10:00-05:00",
+      "status": "pending",
+      "by": "Ouroboros cycle 1",
+      "note": "proposed; needs John's approval"
+    }
+  ]
+}

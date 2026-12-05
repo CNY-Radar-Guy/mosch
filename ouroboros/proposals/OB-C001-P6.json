@@ -3,6 +3,8 @@
   "cycle": "cycle-001",
   "created_at": "2026-12-05T15:10:00-05:00",
   "status": "pending",
+  "priority": 5,
+  "priority_note": "lowest (scale tops out at 5; ranked below P5)",
   "title": "Optional LAN access lock for the MOSCH page",
   "cluster": "C7",
   "cluster_label": "Security of local chat front ends",
@@ -52,6 +54,8 @@
     {
       "at": "2026-12-05T15:10:00-05:00",
       "status": "pending",
+      "priority": 5,
+      "priority_note": "lowest (scale tops out at 5; ranked below P5)",
       "by": "Ouroboros cycle 1",
       "note": "proposed; needs John's approval"
     }

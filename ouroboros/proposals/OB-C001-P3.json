@@ -3,6 +3,7 @@
   "cycle": "cycle-001",
   "created_at": "2026-12-05T15:10:00-05:00",
   "status": "pending",
+  "priority": 3,
   "title": "Will-it-fit check before loading a model, and a visible CPU-spill badge",
   "cluster": "C1",
   "cluster_label": "Memory fit and silent CPU/RAM spill",
@@ -115,6 +116,7 @@
     {
       "at": "2026-12-05T15:10:00-05:00",
       "status": "pending",
+      "priority": 3,
       "by": "Ouroboros cycle 1",
       "note": "proposed; needs John's approval"
     }

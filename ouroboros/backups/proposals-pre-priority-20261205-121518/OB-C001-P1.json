@@ -1,0 +1,87 @@
+{
+  "id": "OB-C001-P1",
+  "cycle": "cycle-001",
+  "created_at": "2026-12-05T15:10:00-05:00",
+  "status": "pending",
+  "title": "Show what is loaded on the GPU, with Unload and keep-alive controls",
+  "cluster": "C2",
+  "cluster_label": "Loaded-model visibility and idle unload",
+  "cluster_score": {
+    "frequency": 4,
+    "seriousness": 4,
+    "credibility": 4,
+    "score": 64
+  },
+  "evidence": [
+    {
+      "item": "c001-i01",
+      "platform": "github",
+      "score": 24,
+      "url": "https://github.com/open-webui/open-webui/issues/25732",
+      "title": "Green dot showing which LLM is loaded into VRAM is now missing"
+    },
+    {
+      "item": "c001-i08",
+      "platform": "github",
+      "score": 24,
+      "url": "https://github.com/open-webui/open-webui/issues/26420",
+      "title": "Refresh on the front page empties the selected model"
+    },
+    {
+      "item": "c001-i21",
+      "platform": "reddit",
+      "score": 24,
+      "url": "https://www.reddit.com/r/OpenWebUI/comments/1uiql0u/",
+      "title": "Image edits cause ComfyUI to reload models every request"
+    },
+    {
+      "item": "c001-i03",
+      "platform": "github",
+      "score": 16,
+      "url": "https://github.com/janhq/jan/issues/8517",
+      "title": "Model shown as \"loaded\" but VRAM is empty; it unloads between interactions"
+    },
+    {
+      "item": "c001-i04",
+      "platform": "github",
+      "score": 12,
+      "url": "https://github.com/Mintplex-Labs/anything-llm/issues/6836",
+      "title": "Unload the unused model when switching workspace model"
+    },
+    {
+      "item": "c001-i23",
+      "platform": "x",
+      "score": 8,
+      "url": "https://x.com/i/status/2120569748882698521",
+      "title": "Chat model stays parked on the GPU and the next GPU job dies out of memory"
+    }
+  ],
+  "problem": "Users of Open WebUI, Jan and AnythingLLM cannot tell which model is really resident, and models stay parked on the GPU after a chat (Ollama keeps them 5 minutes by default; MOSCH hard-codes 30 minutes), which starves the next GPU job.",
+  "proposed_change": "Add a loaded-model chip in the header that lists models in VRAM with their GPU/CPU split and time until unload (from Ollama /api/ps). Add an Unload now button and a per-bot keep-alive setting (unload after reply, 5 min, 30 min default, 2 h). Optionally unload the previous model when the active bot switches models.",
+  "files_expected": [
+    "server.js (marked block: keep_alive per bot, /api/unload endpoint)",
+    "public/index.html (marked block: header chip and bot setting)"
+  ],
+  "risk": "Low. Default stays 30 minutes, so nothing changes unless John picks another value.",
+  "agent_impact": "Positive: frees the GPU sooner for the agent. No change to the pause-and-restore path.",
+  "roadmap": "MOSH-R3",
+  "approval": {
+    "by": null,
+    "at": null,
+    "note": null
+  },
+  "apply": {
+    "patch_dir": "proposals/OB-C001-P1/files",
+    "applied_at": null,
+    "backup": null,
+    "gate_log": null
+  },
+  "history": [
+    {
+      "at": "2026-12-05T15:10:00-05:00",
+      "status": "pending",
+      "by": "Ouroboros cycle 1",
+      "note": "proposed; needs John's approval"
+    }
+  ]
+}

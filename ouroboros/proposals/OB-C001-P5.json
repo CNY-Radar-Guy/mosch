@@ -3,6 +3,7 @@
   "cycle": "cycle-001",
   "created_at": "2026-12-05T15:10:00-05:00",
   "status": "pending",
+  "priority": 5,
   "title": "Chat history safety: never overwrite a real chat with an empty one, and keep snapshots",
   "cluster": "C5",
   "cluster_label": "Chat data safety (silent loss or overwrite)",
@@ -59,6 +60,7 @@
     {
       "at": "2026-12-05T15:10:00-05:00",
       "status": "pending",
+      "priority": 5,
       "by": "Ouroboros cycle 1",
       "note": "proposed; needs John's approval"
     }

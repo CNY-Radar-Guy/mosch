@@ -1,6 +1,12 @@
 # [OUROBOROS-R1 20261205] machine-local files stay out of the public repo
 LOCAL-NOTES.md
 LOCAL-SCRUB.txt
-backups/
+# Keep machine-local backups out of the repo, except the two cycle-1 pre-rank
+# folders John asked to publish (sanitized copies).
+backups/*
+!backups/proposals-pre-priority-20261205-121518/
+!backups/proposals-pre-priority-20261205-121518/**
+!backups/proposals-pre-rank-20261205-121533/
+!backups/proposals-pre-rank-20261205-121533/**
 logs/
 *.tmp
