@@ -80,6 +80,26 @@ main{position:relative}
 #msgs .empty h2{margin:0 0 6px}
 @media (max-width:700px){#msgs .empty{margin-top:calc(134px + 16px + 8px)}}
 /* [TORUS-CENTER 20261205] end */
+/* [TORUS-FIX3 20261205] begin: CSS-center the torus in the same column as the heading; sit tight under the top bar */
+#ouroStage,#msgs{scrollbar-gutter:stable}
+#ouroStage{display:flex;justify-content:center;align-items:flex-start;width:100%;box-sizing:border-box;padding:4px 0 0;margin:0;pointer-events:none;flex-shrink:0;position:relative;z-index:9;overflow-y:auto}
+#ouroStage.ouro-stage-compact{height:0;padding:0;overflow:visible}
+#ouroLogo{position:relative;left:auto;top:auto;z-index:9;cursor:pointer;background:transparent;border:0;padding:0;line-height:0;margin:0 auto;pointer-events:auto;width:min(300px, calc(100% - 16px));height:auto;aspect-ratio:1/1;max-width:100%;filter:drop-shadow(0 0 10px rgba(63,169,255,.55)) drop-shadow(0 0 22px rgba(255,210,122,.28));transform-origin:center center}
+#ouroLogo canvas{display:block;width:100%;height:100%;pointer-events:none}
+#ouroLogo.ouro-logo-compact{width:min(108px, calc(100% - 16px));filter:drop-shadow(0 0 6px rgba(63,169,255,.6)) drop-shadow(0 0 12px rgba(255,210,122,.3))}
+#ouroStage.ouro-stage-compact #ouroLogo{margin-top:4px}
+#msgs:has(.empty){padding-top:0}
+#msgs .empty{margin-top:8px}
+#msgs .empty h2{margin:0 0 6px}
+@media (max-width:700px){
+  #ouroLogo{width:min(168px, calc(100% - 16px))}
+  #ouroLogo.ouro-logo-compact{width:min(78px, calc(100% - 16px))}
+}
+/* [TORUS-FIX3 20261205] end */
+/* [PAUSE-LABEL 20261205] begin */
+#pauseBtn,#resumeBtn{white-space:normal;text-align:center;line-height:1.25;max-width:100%;box-sizing:border-box}
+/* [PAUSE-LABEL 20261205] end */
+
 
 .msgs{flex:1;overflow:auto;padding:22px 0}
 .msg{max-width:820px;margin:0 auto 18px;padding:0 22px}
@@ -132,7 +152,7 @@ details.th{color:var(--mut);font-size:13px;margin-bottom:6px}details.th pre{whit
           <div class="ouro-panel-inner">
             <div class="ouro-hero-wrap"><canvas id="ouroHero" width="360" height="360" aria-hidden="true"></canvas></div>
             <div class="ouro-tl-col">
-              <div class="ouro-caption" id="ouroCaption">Ouroboros timeline · future entries every 3 days</div>
+              <!-- [CADENCE-36H 20261205] --><div class="ouro-caption" id="ouroCaption">Ouroboros timeline · future entries every 36 hours</div>
               <canvas id="ouroTl" width="640" height="176" aria-label="MOSCH revision timeline"></canvas>
               <div id="ouroDetail" class="ouro-detail"></div>
             </div>
@@ -147,7 +167,11 @@ details.th{color:var(--mut);font-size:13px;margin-bottom:6px}details.th pre{whit
       </div>
     </header>
       <!-- [TORUS-MOVE 20261205] begin -->
+      <!-- [TORUS-FIX3 20261205] begin: CSS-centered stage in the same column as the heading -->
+      <div id="ouroStage" class="ouro-stage">
       <button type="button" id="ouroLogo" class="ouro-logo" title="Ouroboros timeline" aria-label="Open Ouroboros timeline"><canvas id="ouroMini" width="400" height="400" aria-hidden="true"></canvas></button>
+      </div>
+      <!-- [TORUS-FIX3 20261205] end -->
       <!-- [TORUS-MOVE 20261205] end -->
     <div class="msgs" id="msgs"></div>
     <div class="composer">
@@ -161,7 +185,9 @@ details.th{color:var(--mut);font-size:13px;margin-bottom:6px}details.th pre{whit
   </main>
   <aside class="right">
     <div class="sec"><h4>Pause all for Qwen</h4>
-      <div class="row"><button class="warn" id="pauseBtn" onclick="pauseAll()">⏸ Pause agent &amp; free GPU</button><button id="resumeBtn" onclick="resumeNow()" style="display:none">▶ Resume now</button></div>
+      <!-- [PAUSE-LABEL 20261205] begin -->
+      <div class="row"><button class="warn" id="pauseBtn" onclick="pauseAll()" title="Pause Uriel for Mosh" aria-label="Pause Uriel for Mosh">⏸ Pause Uriel for Mosh</button><button id="resumeBtn" onclick="resumeNow()" style="display:none" title="Resume Uriel for Mosh" aria-label="Resume Uriel for Mosh">▶ Resume Uriel for Mosh</button></div>
+      <!-- [PAUSE-LABEL 20261205] end -->
       <div class="hint" id="pauseHint"></div></div>
     <div class="sec" style="padding-bottom:0"><h4>Models (drag onto a bot)</h4></div>
     <div class="list" id="models"></div>
@@ -269,12 +295,13 @@ if(window.isSecureContext&&'serviceWorker' in navigator){navigator.serviceWorker
 </script>
 <!-- [TIMELINE 20261205] begin -->
 <!-- [OUROBOROS 20261205] begin -->
+<!-- [CADENCE-36H 20261205] begin -->
 <script type="application/json" id="mosch-revisions-fallback">{
   "loop": {
     "name": "Ouroboros",
-    "cadence_days": 3,
     "status": "planned",
-    "note": "Future entries are appended by Ouroboros every 3 days after approval. The scheduler is not built yet."
+    "note": "Future entries are appended by Ouroboros every 36 hours after approval. The scheduler is not built yet.",
+    "cadence_hours": 36
   },
   "revisions": [
     {
@@ -364,9 +391,21 @@ if(window.isSecureContext&&'serviceWorker' in navigator){navigator.serviceWorker
       "source": "manual",
       "sources": [],
       "scores": null
+    },
+    {
+      "id": "20261205-ouroboros-cadence-36h",
+      "version": "0.1.8",
+      "at": "2026-12-05T14:36:00-05:00",
+      "title": "Ouroboros cadence changed to every 36 hours (spec only)",
+      "changed": "The planned Ouroboros loop cadence was changed from every three days to every 36 hours. The scheduler is not built yet.",
+      "why": "John's call.",
+      "source": "manual",
+      "sources": [],
+      "scores": null
     }
   ]
 }</script>
+<!-- [CADENCE-36H 20261205] end -->
 <script src="/ouroboros.js"></script>
 <!-- [OUROBOROS 20261205] end -->
 <!-- [TIMELINE 20261205] end -->

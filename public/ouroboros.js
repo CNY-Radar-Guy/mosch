@@ -126,6 +126,15 @@
 
     var proj = [];
     for (i = 0; i < mesh.pts.length; i++) proj[i] = project(mesh.pts[i], ax, ay, bob, w, h);
+    /* [TORUS-FIX3 20261205] begin: keep the wireframe's horizontal bbox centered in the canvas */
+    var minX = 1e9, maxX = -1e9;
+    for (i = 0; i < proj.length; i++) {
+      if (proj[i].x < minX) minX = proj[i].x;
+      if (proj[i].x > maxX) maxX = proj[i].x;
+    }
+    var dx = w * 0.5 - (minX + maxX) * 0.5;
+    if (dx) for (i = 0; i < proj.length; i++) proj[i].x += dx;
+    /* [TORUS-FIX3 20261205] end */
 
     var list = [], dMin = 1e9, dMax = -1e9;
     for (i = 0; i < proj.length; i++) {
@@ -216,6 +225,37 @@
         ctx.fill();
       }
     }
+    /* [TORUS-FIX3 20261205] shift by the drawn wireframe's pixel bbox so the visual center, not just the vertices, sits on the canvas mid-line */
+    try {
+      var img = ctx.getImageData(0, 0, w, h), px = img.data;
+      var bx0 = w, bx1 = 0, by0 = h, by1 = 0, pn = 0, ii, xx, yy, pr, pg, pb, pa, pmax, pmin;
+      for (yy = 0; yy < h; yy++) {
+        for (xx = 0; xx < w; xx++) {
+          ii = (yy * w + xx) * 4;
+          pr = px[ii]; pg = px[ii + 1]; pb = px[ii + 2]; pa = px[ii + 3];
+          if (pa < 20) continue;
+          pmax = pr > pg ? (pr > pb ? pr : pb) : (pg > pb ? pg : pb);
+          pmin = pr < pg ? (pr < pb ? pr : pb) : (pg < pb ? pg : pb);
+          if (pmax < 70) continue;
+          if (pmax - pmin < 25 && pmax < 200) continue;
+          if (xx < bx0) bx0 = xx; if (xx > bx1) bx1 = xx;
+          if (yy < by0) by0 = yy; if (yy > by1) by1 = yy;
+          pn++;
+        }
+      }
+      if (pn) {
+        var shiftX = Math.round(w * 0.5 - (bx0 + bx1) * 0.5);
+        if (shiftX) {
+          if (!drawTorus._off) drawTorus._off = document.createElement('canvas');
+          var off = drawTorus._off;
+          if (off.width !== w) off.width = w;
+          if (off.height !== h) off.height = h;
+          off.getContext('2d').drawImage(canvas, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(off, shiftX, 0);
+        }
+      }
+    } catch (eShift) {}
   }
 
   function fitCanvas(c, cssW, cssH) {
@@ -223,8 +263,9 @@
     var w = Math.max(1, Math.round(cssW * dpr));
     var h = Math.max(1, Math.round(cssH * dpr));
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    c.style.width = cssW + 'px';
-    c.style.height = cssH + 'px';
+    /* [TORUS-FIX3 20261205] never write inline CSS size — it stuck at the compact 86px and left the torus off-center */
+    c.style.width = '';
+    c.style.height = '';
   }
 
   function parseAt(at) {
@@ -255,7 +296,7 @@
 
   var state = {
     open: false,
-    data: { loop: { name: 'Ouroboros', cadence_days: 3 }, revisions: [] },
+    data: { loop: { name: 'Ouroboros', cadence_hours: 36 }, revisions: [] }, /* [CADENCE-36H 20261205] */
     selected: null,
     view: { k: 1, x: 0 },
     raf: 0,
@@ -558,63 +599,21 @@
   /* [TORUS-MOVE 20261205] begin */
   function placeLogo() {
     var logo = $('ouroLogo');
+    var stage = $('ouroStage');
     if (!logo) return;
-    var main = document.querySelector('main');
-    if (!main) return;
-    var mainR = main.getBoundingClientRect();
-    var tabs = document.querySelector('.hdr-tabs');
-    var tabsBottom = tabs ? tabs.getBoundingClientRect().bottom : (document.getElementById('hdr') ? document.getElementById('hdr').getBoundingClientRect().bottom : mainR.top);
     var h2 = document.querySelector('#msgs .empty h2');
     var compact = !h2;
-    var narrow = window.innerWidth <= 700;
-    /* [TORUS-CENTER 20261205] begin */
-    var topClear = narrow ? 10 : 16; /* keep clear of Thinking / Read aloud */
-    var gap = narrow ? 16 : 18;      /* tidy gap above the heading (12–24px) */
-    var ceiling = tabsBottom + topClear;
-    var size = compact ? (narrow ? 62 : 86) : (narrow ? 134 : 240);
-    var topPx = ceiling;
-    var empty = document.querySelector('#msgs .empty');
-    if (h2 && empty) {
-      var msgs = $('msgs');
-      var msgsTop = msgs ? msgs.getBoundingClientRect().top : mainR.top;
-      var desired = topPx + size + gap;
-      empty.style.marginTop = Math.max(0, desired - msgsTop) + 'px';
-      var delta = h2.getBoundingClientRect().top - desired;
-      if (Math.abs(delta) > 0.5) empty.style.marginTop = Math.max(0, desired - msgsTop - delta) + 'px';
-    }
-    function textCenterX(el) {
-      if (!el) return null;
-      try {
-        var range = document.createRange();
-        if (el.childNodes.length) range.selectNodeContents(el);
-        else range.selectNode(el);
-        var rects = range.getClientRects();
-        if (rects && rects.length) {
-          var L = rects[0].left, R = rects[0].right, i;
-          for (i = 1; i < rects.length; i++) {
-            if (rects[i].left < L) L = rects[i].left;
-            if (rects[i].right > R) R = rects[i].right;
-          }
-          return (L + R) / 2;
-        }
-      } catch (e) {}
-      var r = el.getBoundingClientRect();
-      return (r.left + r.right) / 2;
-    }
-    var anchor = h2 || $('botTitle');
-    var cx = textCenterX(anchor);
-    if (cx == null) cx = mainR.left + mainR.width / 2;
-    var leftPx = cx - size / 2;
-    var minL = mainR.left + 8, maxL = mainR.right - size - 8;
-    if (leftPx < minL) leftPx = minL;
-    if (leftPx > maxL) leftPx = maxL;
-    /* [TORUS-CENTER 20261205] end */
-    logo.style.left = (leftPx - mainR.left) + 'px';
-    logo.style.top = (topPx - mainR.top) + 'px';
-    logo.style.width = size + 'px';
-    logo.style.height = size + 'px';
+    /* [TORUS-FIX3 20261205] begin: size and center via CSS; only toggle compact vs hero */
     logo.classList.toggle('ouro-logo-compact', compact);
+    if (stage) stage.classList.toggle('ouro-stage-compact', compact);
+    logo.style.left = '';
+    logo.style.top = '';
+    logo.style.width = '';
+    logo.style.height = '';
+    var empty = document.querySelector('#msgs .empty');
+    if (empty) empty.style.marginTop = '';
     state._logoHero = !compact;
+    /* [TORUS-FIX3 20261205] end */
   }
   /* [TORUS-MOVE 20261205] end */
   function paint(now, force) {
@@ -624,7 +623,9 @@
     var mini = $('ouroMini'), hero = $('ouroHero');
     var intensity = state.reduced ? 0 : state.intensity;
     if (mini) {
-      var r = mini.getBoundingClientRect();
+      /* [TORUS-FIX3 20261205] size the bitmap from the logo button, not the canvas's last inline box */
+      var wrap = mini.parentElement || mini;
+      var r = wrap.getBoundingClientRect();
       if (r.width && r.height) {
         fitCanvas(mini, r.width, r.height);
         drawTorus(mini, { fine: true, hero: !!state._logoHero, t: t, reduced: state.reduced, intensity: intensity });
@@ -660,7 +661,7 @@
     if (el) {
       try { return JSON.parse(el.textContent); } catch (e2) {}
     }
-    return { loop: { name: 'Ouroboros', cadence_days: 3, status: 'planned' }, revisions: [] };
+    return { loop: { name: 'Ouroboros', cadence_hours: 36, status: 'planned' }, revisions: [] }; /* [CADENCE-36H 20261205] */
   }
 
   function onKey(e) {
@@ -690,8 +691,10 @@
     applyPulse();
     var cap = $('ouroCaption');
     if (cap) {
-      var days = (state.data.loop && state.data.loop.cadence_days) || 3;
-      cap.textContent = 'Ouroboros timeline · future entries every ' + days + ' days';
+      /* [CADENCE-36H 20261205] begin */
+      var hours = (state.data.loop && state.data.loop.cadence_hours) || 36;
+      cap.textContent = 'Ouroboros timeline · future entries every ' + hours + ' hours';
+      /* [CADENCE-36H 20261205] end */
     }
     var tog = $('ouroToggle');
     if (tog) tog.addEventListener('click', function () { setOpen(!state.open); });
@@ -723,7 +726,11 @@
       if (!document.hidden) { state._staticDrawn = false; paint(performance.now(), true); }
     });
     var mini = $('ouroMini');
-    if (mini) { var lr = mini.getBoundingClientRect(); fitCanvas(mini, lr.width || 36, lr.height || 36); }
+    if (mini) {
+      var wrap = mini.parentElement || mini;
+      var lr = wrap.getBoundingClientRect();
+      fitCanvas(mini, lr.width || 36, lr.height || 36);
+    }
     paint(performance.now(), true);
     state.raf = requestAnimationFrame(loop);
   }

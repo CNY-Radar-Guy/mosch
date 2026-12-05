@@ -1,9 +1,9 @@
 {
   "loop": {
     "name": "Ouroboros",
-    "cadence_days": 3,
     "status": "planned",
-    "note": "Future entries are appended by Ouroboros every 3 days after approval. The scheduler is not built yet."
+    "note": "Future entries are appended by Ouroboros every 36 hours after approval. The scheduler is not built yet.",
+    "cadence_hours": 36
   },
   "revisions": [
     {
@@ -90,6 +90,17 @@
       "title": "Ouroboros timeline, torus identity, and rename to MOSCH",
       "changed": "Added this interactive revision timeline to the header, with a wireframe torus as Ouroboros's visual identity: a triangulated donut with a blue-to-hot poloidal color flow, a slim collapsed strip, and an expanded in-flow panel. The project was renamed MOSCH.",
       "why": "Make the revision history visible and give Ouroboros a recognizable mark, before the self-improvement loop itself is built.",
+      "source": "manual",
+      "sources": [],
+      "scores": null
+    },
+    {
+      "id": "20261205-ouroboros-cadence-36h",
+      "version": "0.1.8",
+      "at": "2026-12-05T14:36:00-05:00",
+      "title": "Ouroboros cadence changed to every 36 hours (spec only)",
+      "changed": "The planned Ouroboros loop cadence was changed from every three days to every 36 hours. The scheduler is not built yet.",
+      "why": "John's call.",
       "source": "manual",
       "sources": [],
       "scores": null

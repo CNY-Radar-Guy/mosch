@@ -12,7 +12,7 @@ Open WebUI, text-generation-webui, Jan, LM Studio and llama-swap are good at run
 |---|---|
 | **Pauses and restores external agent services, not just models.** Pause a home-assistant-style agent (for example Uriel) to free the GPU, with selective keep-alives so critical services (smoke-alarm detection, voice ID, speech-to-text) keep running. llama-swap only manages models it launches itself. | **Built.** Agent state preservation (snapshot of the agent's own state before a pause) is **planned**. |
 | **Voice-first, conversational layout** modeled on Grok Bot, with owner-only voice verification. | **Built:** voice input with an owner-only check. A fuller voice-first layout and read-aloud replies are **planned**. |
-| **Ouroboros**, a self-improving loop every three days. Gathers public feedback from X, Reddit, Hugging Face, Discord and GitHub, weights it by frequency, severity and credibility, proposes changes for approval, and appends to the header timeline with a cited revision log and an interactive, clickable timeline graph. The scheduler is not built yet. | **Planned.** |
+| **Ouroboros**, a self-improving loop every 36 hours. Gathers public feedback from X, Reddit, Hugging Face, Discord and GitHub, weights it by frequency, severity and credibility, proposes changes for approval, and appends to the header timeline with a cited revision log and an interactive, clickable timeline graph. The scheduler is not built yet. | **Planned.** |
 | **Home-automation and agent ecosystem integration:** code maps (Graphify), home robots (robot rover, robot vacuum), mesh radio, Wi-Fi presence sensing. | **Planned.** |
 
 Built today: model swap, pause and restore with a safety guard and heartbeat auto-restore, keep-alive of selected services, voice input with an owner-only check, and an installable PWA. Everything marked planned does not exist yet.
@@ -84,7 +84,7 @@ All of these are planned and not built yet:
 - **Memory-fit warning** before loading a model that won't fit.
 - **Multiple chats per bot**, with rename, duplicate and delete.
 - **Agent state snapshot** before pause, so a paused agent can be restored to the same state.
-- **Ouroboros**, every three days: gather public feedback, weight it, propose changes for approval, and append to the header timeline with a cited revision log. The scheduler is not built yet.
+- **Ouroboros**, every 36 hours: gather public feedback, weight it, propose changes for approval, and append to the header timeline with a cited revision log. The scheduler is not built yet.
 - Saved settings presets, message edit and regenerate, chat search and export, read-aloud replies, and a standard API.
 
 ## Security notes
