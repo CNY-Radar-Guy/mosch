@@ -1,0 +1,35 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-error.log*
+dist/
+build/
+coverage/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Runtime data (chat history, pause snapshots, voice profiles)
+data/
+state/
+logs/
+*.log
+*.jsonl
+*.lock
+
+# Backups and OS files
+*.bak
+*.bak*
+*.tmp
+.DS_Store
+Thumbs.db

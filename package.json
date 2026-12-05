@@ -1,0 +1,10 @@
+{
+  "name": "mosh",
+  "version": "0.1.0",
+  "description": "Local web chat interface for swapping Ollama models, with pause-and-restore of external AI agents and owner-only voice input.",
+  "license": "MIT",
+  "private": false,
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
