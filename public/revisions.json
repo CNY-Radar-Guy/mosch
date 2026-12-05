@@ -1,8 +1,8 @@
 {
   "loop": {
     "name": "Ouroboros",
-    "status": "planned",
-    "note": "Future entries are appended by Ouroboros every 36 hours after approval. The scheduler is not built yet.",
+    "status": "active",
+    "note": "Ouroboros runs every 36 hours. Each cycle gathers public feedback, scores it, and proposes changes; nothing goes live until John approves it and the agent pause-and-restore checks pass.",
     "cadence_hours": 36
   },
   "revisions": [
@@ -104,6 +104,223 @@
       "source": "manual",
       "sources": [],
       "scores": null
+    },
+    {
+      "id": "20261205-ouroboros-r1-tooling",
+      "version": "0.1.9",
+      "at": "2026-12-05T15:05:00-05:00",
+      "title": "Ouroboros is live: every 36 hours, proposals need approval",
+      "changed": "Built the Ouroboros loop: a scheduled run every 36 hours, a scorer that uses a small local model, per-cycle records with sources and scores, proposal files that wait for John's approval, and an apply gate that backs up, applies only approved proposals, checks agent pause-and-restore, and rolls back automatically if a check fails. The timeline now shows each cycle with its sources, scores and proposals.",
+      "why": "John approved MOSH-R1 on Dec 5, 2026 at 2:50 PM ET.",
+      "source": "manual",
+      "sources": [],
+      "scores": null
+    },
+    {
+      "id": "20261205-ouroboros-cycle-001",
+      "version": "cycle 1",
+      "at": "2026-12-05T15:08:22-05:00",
+      "kind": "ouroboros-cycle",
+      "title": "Ouroboros cycle 1: 36 feedback items, 6 proposals pending",
+      "changed": "Nothing changed in the app. Ouroboros read public feedback about local LLM chat apps (X 8, Reddit 7, Hugging Face 6, Discord 0, GitHub 15), scored each item and grouped them. Top clusters: Loaded-model visibility and idle unload (64); Effective context length is hidden or silently changed (64); Memory fit and silent CPU/RAM spill (60); Runaway thinking/tool loops and stopping generation (48). Proposals waiting for John: OB-C001-P1 Show what is loaded on the GPU, with Unload and keep-alive controls; OB-C001-P2 Context meter: show the real context size and how full it is; OB-C001-P3 Will-it-fit check before loading a model, and a visible CPU-spill badge; OB-C001-P4 Loop guard for runaway thinking and repeated output; OB-C001-P5 Chat history safety: never overwrite a real chat with an empty one, and keep snapshots; OB-C001-P6 Optional LAN access lock for the MOSCH page.",
+      "why": "Scheduled Ouroboros cycle (every 36 hours). Score = frequency x seriousness x credibility, each 1-5.",
+      "source": "ouroboros",
+      "sources": [
+        {
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1vf2hhp/",
+          "label": "[60] Reddit · LM Studio: Is LM Studio abandoning their core product?"
+        },
+        {
+          "url": "https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/2250",
+          "label": "[48] GitHub · LM Studio: MLX models ignore the user-configured context length"
+        },
+        {
+          "url": "https://github.com/open-webui/open-webui/issues/27599",
+          "label": "[48] GitHub · Open WebUI: Context compaction never triggers mid-turn, so long tool runs die on the context limit"
+        },
+        {
+          "url": "https://www.reddit.com/r/ollama/comments/1vjvoqb/",
+          "label": "[48] Reddit · Ollama: 24 GB of VRAM is not really 24 GB for a local LLM"
+        },
+        {
+          "url": "https://github.com/SillyTavern/SillyTavern/issues/5941",
+          "label": "[40] GitHub · SillyTavern: Chat load returns HTTP 200 with {} on internal errors, letting the client overwrite a healthy chat"
+        },
+        {
+          "url": "https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/2337",
+          "label": "[36] GitHub · LM Studio: Show tokens/s in the new chat UI like classic LM Studio"
+        },
+        {
+          "url": "https://www.reddit.com/r/ollama/comments/1vjfmyr/",
+          "label": "[36] Reddit · Ollama: M3 16GB running Ollama is extremely slow"
+        },
+        {
+          "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF/discussions/59",
+          "label": "[36] Hugging Face · Qwen3.8-27B (local): Overthinking: model keeps thinking instead of answering"
+        },
+        {
+          "url": "https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/2191",
+          "label": "[32] GitHub · LM Studio: Model reports \"loaded successfully\" when context memory is insufficient"
+        },
+        {
+          "url": "https://github.com/Mintplex-Labs/anything-llm/issues/5905",
+          "label": "[32] GitHub · AnythingLLM: Inference does not stop when clicking away from an active session"
+        },
+        {
+          "url": "https://github.com/janhq/jan/issues/8357",
+          "label": "[32] GitHub · Jan: Model responses disappear when switching between message versions"
+        },
+        {
+          "url": "https://github.com/Mintplex-Labs/anything-llm/issues/7177",
+          "label": "[32] GitHub · AnythingLLM: Desktop backend stops responding during chat on a low-spec Windows PC with Ollama"
+        },
+        {
+          "url": "https://github.com/open-webui/open-webui/issues/25732",
+          "label": "[24] GitHub · Open WebUI: Green dot showing which LLM is loaded into VRAM is now missing"
+        },
+        {
+          "url": "https://github.com/open-webui/open-webui/issues/26420",
+          "label": "[24] GitHub · Open WebUI: Refresh on the front page empties the selected model"
+        },
+        {
+          "url": "https://www.reddit.com/r/ollama/comments/1vzrv2c/",
+          "label": "[24] Reddit · Ollama: Most frustrating silent failures with local LLMs"
+        }
+      ],
+      "scores": {
+        "frequency": 4,
+        "severity": 4,
+        "credibility": 4,
+        "weighted": 64,
+        "cluster": "Loaded-model visibility and idle unload"
+      },
+      "cycle": {
+        "number": 1,
+        "items": 36,
+        "platform_counts": {
+          "x": 8,
+          "reddit": 7,
+          "huggingface": 6,
+          "discord": 0,
+          "github": 15
+        },
+        "platform_notes": {
+          "x": "x public search API; many keyword hits were off-topic (an ETF ticker), kept only on-topic posts.",
+          "reddit": "Reddit blocks direct API reads from here (HTTP 403); read through the public PullPush Reddit archive, whose index ended 2026-10-07, so Reddit items are June to early October.",
+          "huggingface": "Public model-repo discussions via the Hugging Face API (top GGUF repos).",
+          "discord": "No publicly accessible Discord pages: Discord needs sign-in and the public archive (Answer Overflow) returned HTTP 429. Zero items.",
+          "github": "GitHub issue search sorted by reactions for Open WebUI, LM Studio bug tracker, Jan, AnythingLLM, SillyTavern and Ollama. LibreChat issue search returned HTTP 422 (repo issues not searchable); zero LibreChat items."
+        },
+        "clusters": [
+          {
+            "id": "C2",
+            "label": "Loaded-model visibility and idle unload",
+            "score": 64,
+            "frequency": 4,
+            "seriousness": 4,
+            "credibility": 4,
+            "items": 6
+          },
+          {
+            "id": "C3",
+            "label": "Effective context length is hidden or silently changed",
+            "score": 64,
+            "frequency": 4,
+            "seriousness": 4,
+            "credibility": 4,
+            "items": 6
+          },
+          {
+            "id": "C1",
+            "label": "Memory fit and silent CPU/RAM spill",
+            "score": 60,
+            "frequency": 5,
+            "seriousness": 4,
+            "credibility": 3,
+            "items": 11
+          },
+          {
+            "id": "C4",
+            "label": "Runaway thinking/tool loops and stopping generation",
+            "score": 48,
+            "frequency": 4,
+            "seriousness": 4,
+            "credibility": 3,
+            "items": 5
+          },
+          {
+            "id": "C5",
+            "label": "Chat data safety (silent loss or overwrite)",
+            "score": 48,
+            "frequency": 3,
+            "seriousness": 4,
+            "credibility": 4,
+            "items": 3
+          },
+          {
+            "id": "C6",
+            "label": "Per-reply speed stats and trust in the app",
+            "score": 36,
+            "frequency": 3,
+            "seriousness": 4,
+            "credibility": 3,
+            "items": 3
+          },
+          {
+            "id": "C7",
+            "label": "Security of local chat front ends",
+            "score": 20,
+            "frequency": 2,
+            "seriousness": 5,
+            "credibility": 2,
+            "items": 2
+          }
+        ],
+        "proposals": [
+          {
+            "id": "OB-C001-P1",
+            "title": "Show what is loaded on the GPU, with Unload and keep-alive controls",
+            "status": "pending",
+            "cluster": "C2",
+            "score": 64
+          },
+          {
+            "id": "OB-C001-P2",
+            "title": "Context meter: show the real context size and how full it is",
+            "status": "pending",
+            "cluster": "C3",
+            "score": 64
+          },
+          {
+            "id": "OB-C001-P3",
+            "title": "Will-it-fit check before loading a model, and a visible CPU-spill badge",
+            "status": "pending",
+            "cluster": "C1",
+            "score": 60
+          },
+          {
+            "id": "OB-C001-P4",
+            "title": "Loop guard for runaway thinking and repeated output",
+            "status": "pending",
+            "cluster": "C4",
+            "score": 48
+          },
+          {
+            "id": "OB-C001-P5",
+            "title": "Chat history safety: never overwrite a real chat with an empty one, and keep snapshots",
+            "status": "pending",
+            "cluster": "C5",
+            "score": 48
+          },
+          {
+            "id": "OB-C001-P6",
+            "title": "Optional LAN access lock for the MOSCH page",
+            "status": "pending",
+            "cluster": "C7",
+            "score": 20
+          }
+        ]
+      }
     }
   ]
 }

@@ -347,8 +347,26 @@
       '<div class="k">' + esc(fmtWhen(r.at)) + ' · source: ' + esc(src) + '</div>' +
       '<div class="k" style="margin-top:8px">What changed</div><div>' + esc(r.changed) + '</div>' +
       '<div class="k" style="margin-top:8px">Why</div><div>' + esc(r.why || '') + '</div>' +
-      scores + links;
+      scores + links + cycleHTML(r);
   }
+
+  /* [OUROBOROS-R1 20261205] begin: cycle entries show platform counts, cluster scores and pending proposals */
+  function cycleHTML(r) {
+    var c = r && r.cycle;
+    if (!c) return '';
+    var PL = { x: 'X', reddit: 'Reddit', huggingface: 'Hugging Face', discord: 'Discord', github: 'GitHub' };
+    var counts = Object.keys(c.platform_counts || {}).map(function (k) { return esc(PL[k] || k) + ' ' + esc(c.platform_counts[k]); }).join(' · ');
+    var cl = (c.clusters || []).map(function (k) {
+      return '<li><b>' + esc(k.score) + '</b> ' + esc(k.label) + ' <span class="k">(F' + esc(k.frequency) + ' × S' + esc(k.seriousness) + ' × C' + esc(k.credibility) + ', ' + esc(k.items) + ' items)</span></li>';
+    }).join('');
+    var pr = (c.proposals || []).map(function (p) {
+      return '<li><b>' + esc(p.id) + '</b> ' + esc(p.title) + ' <span class="k">· ' + esc(p.status) + (p.score != null ? ' · score ' + esc(p.score) : '') + '</span></li>';
+    }).join('');
+    return '<div class="k" style="margin-top:8px">Items per platform (' + esc(c.items) + ' total)</div><div>' + counts + '</div>' +
+      (cl ? '<div class="k" style="margin-top:8px">Clusters (frequency × seriousness × credibility)</div><ul>' + cl + '</ul>' : '') +
+      (pr ? '<div class="k" style="margin-top:8px">Proposals (need John\'s approval)</div><ul>' + pr + '</ul>' : '');
+  }
+  /* [OUROBOROS-R1 20261205] end */
 
   var nodeLayout = [];
   function drawTimeline() {
@@ -677,7 +695,8 @@
     if (cap) {
       /* [CADENCE-36H 20261205] begin */
       var hours = (state.data.loop && state.data.loop.cadence_hours) || 36;
-      cap.textContent = 'Ouroboros timeline · future entries every ' + hours + ' hours';
+      /* [OUROBOROS-R1 20261205] scheduler is live: say so, and that proposals need approval */
+      cap.textContent = 'Ouroboros timeline · cycles every ' + hours + ' hours · proposals need John\'s approval';
       /* [CADENCE-36H 20261205] end */
     }
     var tog = $('ouroToggle');

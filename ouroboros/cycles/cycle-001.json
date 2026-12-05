@@ -1,0 +1,961 @@
+{
+  "clusters": {
+    "C1": "Memory fit and silent CPU/RAM spill",
+    "C2": "Loaded-model visibility and idle unload",
+    "C3": "Effective context length is hidden or silently changed",
+    "C4": "Runaway thinking/tool loops and stopping generation",
+    "C5": "Chat data safety (silent loss or overwrite)",
+    "C6": "Per-reply speed stats and trust in the app",
+    "C7": "Security of local chat front ends"
+  },
+  "items": [
+    {
+      "id": "c001-i01",
+      "platform": "github",
+      "source_url": "https://github.com/open-webui/open-webui/issues/25732",
+      "date": "2026-06-04",
+      "tool": "Open WebUI",
+      "title": "Green dot showing which LLM is loaded into VRAM is now missing",
+      "summary": "Users lost the indicator that showed which model is currently resident in VRAM after an update.",
+      "metrics": {
+        "reactions": 8,
+        "comments": 4
+      },
+      "cluster_hint": "C2",
+      "frequency": 2,
+      "credibility": 4,
+      "seriousness": 3,
+      "cluster": "C2",
+      "seriousness_reason": "Users cannot verify if the loaded model is actually running or has been unloaded, leading to confusion about system state.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 24
+    },
+    {
+      "id": "c001-i02",
+      "platform": "github",
+      "source_url": "https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/2191",
+      "date": "2026-07-23",
+      "tool": "LM Studio",
+      "title": "Model reports \"loaded successfully\" when context memory is insufficient",
+      "summary": "LM Studio says a model loaded fine even when the chosen context length does not fit in memory.",
+      "metrics": {
+        "reactions": 6,
+        "comments": 5
+      },
+      "cluster_hint": "C1",
+      "frequency": 2,
+      "credibility": 4,
+      "seriousness": 4,
+      "cluster": "C1",
+      "seriousness_reason": "The app silently overcommits memory, leading to performance degradation or crashes without warning the user.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 32
+    },
+    {
+      "id": "c001-i03",
+      "platform": "github",
+      "source_url": "https://github.com/janhq/jan/issues/8517",
+      "date": "2026-07-23",
+      "tool": "Jan",
+      "title": "Model shown as \"loaded\" but VRAM is empty; it unloads between interactions",
+      "summary": "Jan shows a model as loaded while it is not resident, so every message pays a reload.",
+      "metrics": {
+        "reactions": 1,
+        "comments": 1
+      },
+      "cluster_hint": "C2",
+      "frequency": 1,
+      "credibility": 4,
+      "seriousness": 4,
+      "cluster": "C2",
+      "seriousness_reason": "Users are misled into thinking the model is ready while it actually unloads, causing unnecessary reloads and performance degradation.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 16
+    },
+    {
+      "id": "c001-i04",
+      "platform": "github",
+      "source_url": "https://github.com/Mintplex-Labs/anything-llm/issues/6836",
+      "date": "2026-10-25",
+      "tool": "AnythingLLM",
+      "title": "Unload the unused model when switching workspace model",
+      "summary": "Switching models leaves the previous one in memory, so two models sit loaded on a single-user desktop.",
+      "metrics": {
+        "reactions": 0,
+        "comments": 0
+      },
+      "cluster_hint": "C2",
+      "frequency": 1,
+      "credibility": 4,
+      "seriousness": 3,
+      "cluster": "C2",
+      "seriousness_reason": "Users lack visibility that the previous model remains loaded, creating confusion about resource usage.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 12
+    },
+    {
+      "id": "c001-i05",
+      "platform": "github",
+      "source_url": "https://github.com/Mintplex-Labs/anything-llm/issues/5905",
+      "date": "2026-06-24",
+      "tool": "AnythingLLM",
+      "title": "Inference does not stop when clicking away from an active session",
+      "summary": "Generation keeps running in the background after the user leaves the chat; a regression of an earlier closed bug.",
+      "metrics": {
+        "reactions": 3,
+        "comments": 4
+      },
+      "cluster_hint": "C4",
+      "frequency": 2,
+      "credibility": 4,
+      "seriousness": 4,
+      "cluster": "C4",
+      "seriousness_reason": "The app continues generating content in the background, wasting resources and confusing users about when their session has ended.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 32
+    },
+    {
+      "id": "c001-i06",
+      "platform": "github",
+      "source_url": "https://github.com/SillyTavern/SillyTavern/issues/5941",
+      "date": "2026-08-19",
+      "tool": "SillyTavern",
+      "title": "Chat load returns HTTP 200 with {} on internal errors, letting the client overwrite a healthy chat",
+      "summary": "A failed chat read looks like an empty chat, and the next save can overwrite the real history.",
+      "metrics": {
+        "reactions": 3,
+        "comments": 9
+      },
+      "cluster_hint": "C5",
+      "frequency": 2,
+      "credibility": 4,
+      "seriousness": 5,
+      "cluster": "C5",
+      "seriousness_reason": "The tool silently overwrites valid chat data when errors occur, causing permanent loss of conversation history.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 40
+    },
+    {
+      "id": "c001-i07",
+      "platform": "github",
+      "source_url": "https://github.com/janhq/jan/issues/8357",
+      "date": "2026-06-27",
+      "tool": "Jan",
+      "title": "Model responses disappear when switching between message versions",
+      "summary": "Switching between regenerated versions sometimes drops the assistant replies from the thread.",
+      "metrics": {
+        "reactions": 2,
+        "comments": 15
+      },
+      "cluster_hint": "C5",
+      "frequency": 2,
+      "credibility": 4,
+      "seriousness": 4,
+      "cluster": "C5",
+      "seriousness_reason": "Silent loss of chat data undermines user trust and creates a risk of permanent message overwrites.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 32
+    },
+    {
+      "id": "c001-i08",
+      "platform": "github",
+      "source_url": "https://github.com/open-webui/open-webui/issues/26420",
+      "date": "2026-06-30",
+      "tool": "Open WebUI",
+      "title": "Refresh on the front page empties the selected model",
+      "summary": "Reloading the page forgets the chosen model.",
+      "metrics": {
+        "reactions": 11,
+        "comments": 6
+      },
+      "cluster_hint": "C5",
+      "frequency": 2,
+      "credibility": 4,
+      "seriousness": 3,
+      "cluster": "C2",
+      "seriousness_reason": "The app silently changes user intent by forgetting the selected model without warning.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "cluster_note": "model chose C2, curator hint C5",
+      "score": 24
+    },
+    {
+      "id": "c001-i09",
+      "platform": "github",
+      "source_url": "https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/2337",
+      "date": "2026-08-29",
+      "tool": "LM Studio",
+      "title": "Show tokens/s in the new chat UI like classic LM Studio",
+      "summary": "Users miss per-reply stats (tokens/s, total tokens, time to first token) that the old UI showed under each message.",
+      "metrics": {
+        "reactions": 42,
+        "comments": 9
+      },
+      "cluster_hint": "C6",
+      "frequency": 3,
+      "credibility": 4,
+      "seriousness": 3,
+      "cluster": "C6",
+      "seriousness_reason": "Missing per-reply speed stats reduces user trust and transparency about model performance.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 36
+    },
+    {
+      "id": "c001-i10",
+      "platform": "github",
+      "source_url": "https://github.com/janhq/jan/issues/8764",
+      "date": "2026-08-24",
+      "tool": "Jan",
+      "title": "Context size is silently halved by a reserved parallel slot",
+      "summary": "The context size field says one number, but a second parallel slot halves what the model really gets.",
+      "metrics": {
+        "reactions": 2,
+        "comments": 0
+      },
+      "cluster_hint": "C3",
+      "frequency": 1,
+      "credibility": 4,
+      "seriousness": 4,
+      "cluster": "C3",
+      "seriousness_reason": "Silently reducing effective context length without user visibility or control constitutes a major usability and trust issue.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 16
+    },
+    {
+      "id": "c001-i11",
+      "platform": "github",
+      "source_url": "https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/2250",
+      "date": "2026-08-08",
+      "tool": "LM Studio",
+      "title": "MLX models ignore the user-configured context length",
+      "summary": "\"Context auto-fit\" silently overrides the context length the user chose.",
+      "metrics": {
+        "reactions": 24,
+        "comments": 7
+      },
+      "cluster_hint": "C3",
+      "frequency": 3,
+      "credibility": 4,
+      "seriousness": 4,
+      "cluster": "C3",
+      "seriousness_reason": "Silently overriding user-configured settings causes unpredictable behavior and erodes trust in the application.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 48
+    },
+    {
+      "id": "c001-i12",
+      "platform": "github",
+      "source_url": "https://github.com/open-webui/open-webui/issues/27599",
+      "date": "2026-07-27",
+      "tool": "Open WebUI",
+      "title": "Context compaction never triggers mid-turn, so long tool runs die on the context limit",
+      "summary": "Long tool-calling turns hit the context limit and fail instead of compacting.",
+      "metrics": {
+        "reactions": 6,
+        "comments": 21
+      },
+      "cluster_hint": "C3",
+      "frequency": 3,
+      "credibility": 4,
+      "seriousness": 4,
+      "cluster": "C3",
+      "seriousness_reason": "Silent truncation of long tool calls without user visibility or control breaks the conversation flow.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 48
+    },
+    {
+      "id": "c001-i13",
+      "platform": "github",
+      "source_url": "https://github.com/janhq/jan/issues/8610",
+      "date": "2026-08-07",
+      "tool": "Jan",
+      "title": "Context shift enabled, but chat still hard-stops at full context",
+      "summary": "The chat stops at full context instead of pruning old history as configured.",
+      "metrics": {
+        "reactions": 2,
+        "comments": 2
+      },
+      "cluster_hint": "C3",
+      "frequency": 1,
+      "credibility": 4,
+      "seriousness": 4,
+      "cluster": "C3",
+      "seriousness_reason": "The app silently alters effective context length by failing to prune history, causing unexpected chat termination.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 16
+    },
+    {
+      "id": "c001-i14",
+      "platform": "github",
+      "source_url": "https://github.com/SillyTavern/SillyTavern/issues/5955",
+      "date": "2026-08-20",
+      "tool": "SillyTavern",
+      "title": "Show visually when data is being saved",
+      "summary": "Reloading during a save corrupts settings and chats; users want a visible saving indicator.",
+      "metrics": {
+        "reactions": 1,
+        "comments": 1
+      },
+      "cluster_hint": "C5",
+      "frequency": 1,
+      "credibility": 4,
+      "seriousness": 4,
+      "cluster": "C5",
+      "seriousness_reason": "Silent data corruption during saves risks permanent chat loss, which aligns with the rubric's definition of serious silent behavior.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 16
+    },
+    {
+      "id": "c001-i15",
+      "platform": "github",
+      "source_url": "https://github.com/Mintplex-Labs/anything-llm/issues/7177",
+      "date": "2026-11-15",
+      "tool": "AnythingLLM",
+      "title": "Desktop backend stops responding during chat on a low-spec Windows PC with Ollama",
+      "summary": "The app hangs mid-chat on modest hardware with a local Ollama model.",
+      "metrics": {
+        "reactions": 0,
+        "comments": 5
+      },
+      "cluster_hint": "C1",
+      "frequency": 2,
+      "credibility": 4,
+      "seriousness": 4,
+      "cluster": "C1",
+      "seriousness_reason": "The app hanging due to silent CPU/RAM spill prevents users from completing their chat sessions.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 32
+    },
+    {
+      "id": "c001-i16",
+      "platform": "reddit",
+      "source_url": "https://www.reddit.com/r/LocalLLaMA/comments/1vf2hhp/",
+      "date": "2026-08-04",
+      "tool": "LM Studio",
+      "title": "Is LM Studio abandoning their core product?",
+      "summary": "Large thread: the simple local chat app was replaced by an agent product on the download links; users talk about trust and switching. A top comment praises resumable model downloads.",
+      "metrics": {
+        "score": 293,
+        "comments": 292
+      },
+      "cluster_hint": "C6",
+      "cluster_override": "C6",
+      "cluster_override_reason": "thread is about trust in the app vendor, not model unloading",
+      "frequency": 5,
+      "credibility": 3,
+      "seriousness": 4,
+      "cluster": "C6",
+      "seriousness_reason": "Silent replacement of core chat functionality with an agent product undermines user trust and creates a major usability disruption.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "cluster_note": "model chose C2, curator set C6: thread is about trust in the app vendor, not model unloading",
+      "score": 60
+    },
+    {
+      "id": "c001-i17",
+      "platform": "reddit",
+      "source_url": "https://www.reddit.com/r/ollama/comments/1vjvoqb/",
+      "date": "2026-08-09",
+      "tool": "Ollama",
+      "title": "24 GB of VRAM is not really 24 GB for a local LLM",
+      "summary": "Worksheet post: KV cache and runtime headroom are what people miss when deciding if a model fits.",
+      "metrics": {
+        "score": 125,
+        "comments": 17
+      },
+      "cluster_hint": "C1",
+      "frequency": 4,
+      "credibility": 3,
+      "seriousness": 4,
+      "cluster": "C1",
+      "seriousness_reason": "Users may experience silent CPU/RAM spill and performance degradation because they lack visibility into the actual memory consumed by KV cache and runtime overhead.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 48
+    },
+    {
+      "id": "c001-i18",
+      "platform": "reddit",
+      "source_url": "https://www.reddit.com/r/ollama/comments/1vzrv2c/",
+      "date": "2026-08-27",
+      "tool": "Ollama",
+      "title": "Most frustrating silent failures with local LLMs",
+      "summary": "Replies list silent context changes from OLLAMA_NUM_PARALLEL, keep_alive evictions, and reloads visible only in load_duration.",
+      "metrics": {
+        "score": 1,
+        "comments": 6
+      },
+      "cluster_hint": "C3",
+      "credibility_override": 3,
+      "credibility_reason": "specific, technically checkable reports despite low votes",
+      "frequency": 2,
+      "credibility": 3,
+      "seriousness": 4,
+      "cluster": "C3",
+      "seriousness_reason": "Silent context truncation caused by invisible keep_alive evictions creates a major usability issue.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 24
+    },
+    {
+      "id": "c001-i19",
+      "platform": "reddit",
+      "source_url": "https://www.reddit.com/r/ollama/comments/1vq3kzu/",
+      "date": "2026-08-16",
+      "tool": "Ollama",
+      "title": "Why does it use the CPU?",
+      "summary": "Model fits in VRAM but generation falls back to CPU as the KV cache grows with a long prompt; very slow, no warning.",
+      "metrics": {
+        "score": 1,
+        "comments": 5
+      },
+      "cluster_hint": "C1",
+      "frequency": 2,
+      "credibility": 3,
+      "seriousness": 4,
+      "cluster": "C1",
+      "seriousness_reason": "Silent CPU spill causes major slowdowns without user warning.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 24
+    },
+    {
+      "id": "c001-i20",
+      "platform": "reddit",
+      "source_url": "https://www.reddit.com/r/ollama/comments/1vjfmyr/",
+      "date": "2026-08-09",
+      "tool": "Ollama",
+      "title": "M3 16GB running Ollama is extremely slow",
+      "summary": "10-12 minutes per task; replies point to memory pressure and swapping that the user could not see.",
+      "metrics": {
+        "score": 7,
+        "comments": 16
+      },
+      "cluster_hint": "C1",
+      "frequency": 3,
+      "credibility": 3,
+      "seriousness": 4,
+      "cluster": "C1",
+      "seriousness_reason": "Silent CPU/RAM spill causing extreme latency without user visibility.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 36
+    },
+    {
+      "id": "c001-i21",
+      "platform": "reddit",
+      "source_url": "https://www.reddit.com/r/OpenWebUI/comments/1uiql0u/",
+      "date": "2026-06-29",
+      "tool": "Open WebUI",
+      "title": "Image edits cause ComfyUI to reload models every request",
+      "summary": "Models are evicted and reloaded on every request, making it much slower than calling the API directly.",
+      "metrics": {
+        "score": 4,
+        "comments": 2
+      },
+      "cluster_hint": "C2",
+      "frequency": 2,
+      "credibility": 3,
+      "seriousness": 4,
+      "cluster": "C2",
+      "seriousness_reason": "Silent model eviction and reloading causes major performance degradation without user visibility.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 24
+    },
+    {
+      "id": "c001-i22",
+      "platform": "reddit",
+      "source_url": "https://www.reddit.com/r/OpenWebUI/comments/1v8kowj/",
+      "date": "2026-07-28",
+      "tool": "Open WebUI",
+      "title": "Slow Open WebUI on a VPS",
+      "summary": "A 3B model takes 10-20 minutes to answer on an 8 GB CPU-only VPS; the app gave no hint why.",
+      "metrics": {
+        "score": 4,
+        "comments": 10
+      },
+      "cluster_hint": "C1",
+      "frequency": 2,
+      "credibility": 3,
+      "seriousness": 4,
+      "cluster": "C6",
+      "seriousness_reason": "The lack of visibility into performance causes user frustration and erodes trust in the app's reliability.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "cluster_note": "model chose C6, curator hint C1",
+      "score": 24
+    },
+    {
+      "id": "c001-i23",
+      "platform": "x",
+      "source_url": "https://x.com/i/status/2120569748882698521",
+      "date": "2026-11-27",
+      "tool": "Ollama",
+      "title": "Chat model stays parked on the GPU and the next GPU job dies out of memory",
+      "summary": "Ollama keeps the last model loaded for 5 minutes by default, so a ComfyUI render right after a chat runs out of memory.",
+      "metrics": {
+        "likes": 0
+      },
+      "cluster_hint": "C2",
+      "frequency": 1,
+      "credibility": 2,
+      "seriousness": 4,
+      "cluster": "C2",
+      "seriousness_reason": "The model remains loaded unnecessarily, causing silent resource exhaustion and job failure.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 8
+    },
+    {
+      "id": "c001-i24",
+      "platform": "x",
+      "source_url": "https://x.com/i/status/2123030889894469736",
+      "date": "2026-12-03",
+      "tool": "Ollama + Open WebUI",
+      "title": "Raising num_ctx to 32K adds 8-16 GB of KV cache and causes thrashing or OOM",
+      "summary": "Large context settings silently blow past VRAM.",
+      "metrics": {
+        "likes": 0
+      },
+      "cluster_hint": "C1",
+      "frequency": 1,
+      "credibility": 2,
+      "seriousness": 4,
+      "cluster": "C1",
+      "seriousness_reason": "Silent memory overflow and thrashing degrade performance without user warning.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 8
+    },
+    {
+      "id": "c001-i25",
+      "platform": "x",
+      "source_url": "https://x.com/i/status/2115100554955264095",
+      "date": "2026-10-27",
+      "tool": "Open WebUI + Ollama",
+      "title": "The Linux \"no models\" bug and the 2048 num_ctx trap",
+      "summary": "Common setup traps: default context of 2048 silently truncates chats.",
+      "metrics": {
+        "likes": 2
+      },
+      "cluster_hint": "C3",
+      "frequency": 1,
+      "credibility": 2,
+      "seriousness": 4,
+      "cluster": "C3",
+      "seriousness_reason": "Silent context truncation to a low default value causes data loss and confuses users without warning.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 8
+    },
+    {
+      "id": "c001-i26",
+      "platform": "x",
+      "source_url": "https://x.com/i/status/2063339808752021964",
+      "date": "2026-06-06",
+      "tool": "LM Studio",
+      "title": "LM Studio ROCm backend broken on AMD/Windows; multi-GPU fails",
+      "summary": "User reports the AMD backend does not work on Windows.",
+      "metrics": {
+        "likes": 0
+      },
+      "cluster_hint": "C1",
+      "cluster_override": "C1",
+      "cluster_override_reason": "AMD backend and multi-GPU load failures are hardware-fit problems",
+      "frequency": 1,
+      "credibility": 2,
+      "seriousness": 4,
+      "cluster": "C1",
+      "seriousness_reason": "The broken multi-GPU support prevents users from loading models efficiently, causing silent performance degradation and loss of intended functionality.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "cluster_note": "model chose C2, curator set C1: AMD backend and multi-GPU load failures are hardware-fit problems",
+      "score": 8
+    },
+    {
+      "id": "c001-i27",
+      "platform": "x",
+      "source_url": "https://x.com/i/status/2124800306458558969",
+      "date": "2026-11-23",
+      "tool": "LM Studio",
+      "title": "Model loads but is very slow; second GPU makes loading fail",
+      "summary": "Slow generation and failed multi-GPU loads with no clear reason shown.",
+      "metrics": {
+        "likes": 0
+      },
+      "cluster_hint": "C1",
+      "cluster_override": "C1",
+      "cluster_override_reason": "slow loads and failed multi-GPU loads are hardware-fit problems",
+      "frequency": 1,
+      "credibility": 2,
+      "seriousness": 4,
+      "cluster": "C1",
+      "seriousness_reason": "The app silently fails to utilize additional hardware resources, causing severe performance degradation without user visibility.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "cluster_note": "model chose C2, curator set C1: slow loads and failed multi-GPU loads are hardware-fit problems",
+      "score": 8
+    },
+    {
+      "id": "c001-i28",
+      "platform": "x",
+      "source_url": "https://x.com/i/status/2122710276491415904",
+      "date": "2026-10-09",
+      "tool": "Open WebUI",
+      "title": "\"gemma3 does not support tools\" confuses users",
+      "summary": "The UI sends a tool list to a model that cannot call tools and surfaces a cryptic error.",
+      "metrics": {
+        "likes": 0
+      },
+      "cluster_hint": "C4",
+      "cluster_override": "C4",
+      "cluster_override_reason": "tool-call capability mismatch belongs with tool-call failures",
+      "frequency": 1,
+      "credibility": 2,
+      "seriousness": 4,
+      "cluster": "C4",
+      "seriousness_reason": "The silent mismatch between the tool list sent to the model and the model's actual capabilities causes confusing errors without clear visibility.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "cluster_note": "model chose C3, curator set C4: tool-call capability mismatch belongs with tool-call failures",
+      "score": 8
+    },
+    {
+      "id": "c001-i29",
+      "platform": "x",
+      "source_url": "https://x.com/i/status/2069530481691971891",
+      "date": "2026-12-02",
+      "tool": "Open WebUI",
+      "title": "CVE: broken object-level authorization in the knowledge-files search tool",
+      "summary": "Security advisory for an access-control flaw.",
+      "metrics": {
+        "likes": 0
+      },
+      "cluster_hint": "C7",
+      "frequency": 1,
+      "credibility": 2,
+      "seriousness": 5,
+      "cluster": "C7",
+      "seriousness_reason": "This is a critical security vulnerability that allows unauthorized access to private files.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 10
+    },
+    {
+      "id": "c001-i30",
+      "platform": "x",
+      "source_url": "https://x.com/i/status/2117213792878915970",
+      "date": "2026-06-06",
+      "tool": "LM Studio",
+      "title": "LM Studio patched a bug where a crafted model repo ran code on launch",
+      "summary": "Security fix for code execution from a malicious model repo.",
+      "metrics": {
+        "likes": 0
+      },
+      "cluster_hint": "C7",
+      "frequency": 1,
+      "credibility": 2,
+      "seriousness": 5,
+      "cluster": "C7",
+      "seriousness_reason": "This security patch prevents critical vulnerabilities where malicious models could execute arbitrary code on launch.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 10
+    },
+    {
+      "id": "c001-i31",
+      "platform": "huggingface",
+      "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/discussions/32",
+      "date": "2026-12-04",
+      "tool": "Qwen4-35B-A3B (local)",
+      "title": "Tool calling loops",
+      "summary": "Users see repeated tool calls with Qwen4-35B-A3B; replies blame harness settings, low context or low free VRAM.",
+      "metrics": {
+        "comments": 7
+      },
+      "cluster_hint": "C4",
+      "frequency": 2,
+      "credibility": 3,
+      "seriousness": 4,
+      "cluster": "C4",
+      "seriousness_reason": "Repeated tool calls indicate a runaway generation loop that degrades performance and frustrates users.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 24
+    },
+    {
+      "id": "c001-i32",
+      "platform": "huggingface",
+      "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/discussions/8",
+      "date": "2026-12-04",
+      "tool": "Qwen4-35B-A3B (local)",
+      "title": "VRAM + RAM calculator for every Qwen4-35B-A3B quant",
+      "summary": "Users with 8-16 GB GPUs are unsure which quant fits; a community calculator filled the gap.",
+      "metrics": {
+        "comments": 12
+      },
+      "cluster_hint": "C1",
+      "frequency": 2,
+      "credibility": 3,
+      "seriousness": 4,
+      "cluster": "C1",
+      "seriousness_reason": "The tool helps users avoid silent CPU/RAM spills by ensuring quantizations fit their hardware.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 24
+    },
+    {
+      "id": "c001-i33",
+      "platform": "huggingface",
+      "source_url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/discussions/118",
+      "date": "2026-08-27",
+      "tool": "Qwen3.8-27B (local)",
+      "title": "\"Thinking\" loop issue",
+      "summary": "Endless thinking loops across quants; maintainers suspect harness settings.",
+      "metrics": {
+        "comments": 6
+      },
+      "cluster_hint": "C4",
+      "frequency": 2,
+      "credibility": 3,
+      "seriousness": 4,
+      "cluster": "C4",
+      "seriousness_reason": "Endless thinking loops prevent generation completion and waste resources.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 24
+    },
+    {
+      "id": "c001-i34",
+      "platform": "huggingface",
+      "source_url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF/discussions/59",
+      "date": "2026-10-23",
+      "tool": "Qwen3.8-27B (local)",
+      "title": "Overthinking: model keeps thinking instead of answering",
+      "summary": "Users ask for reasoning budget controls; long thread on the trade-off.",
+      "metrics": {
+        "comments": 25
+      },
+      "cluster_hint": "C4",
+      "frequency": 3,
+      "credibility": 3,
+      "seriousness": 4,
+      "cluster": "C4",
+      "seriousness_reason": "Silent runaway thinking loops block user progress and waste resources.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 36
+    },
+    {
+      "id": "c001-i35",
+      "platform": "huggingface",
+      "source_url": "https://huggingface.co/JonathanColetti/Qwen3.8-27B-Uncensored-GGUF/discussions/13",
+      "date": "2026-08-19",
+      "tool": "LM Studio",
+      "title": "Horrible performance in LM Studio",
+      "summary": "Model family runs badly in LM Studio; tracked in the app bug tracker.",
+      "metrics": {
+        "comments": 4
+      },
+      "cluster_hint": "C6",
+      "frequency": 1,
+      "credibility": 3,
+      "seriousness": 4,
+      "cluster": "C1",
+      "seriousness_reason": "Poor performance indicates silent CPU/RAM spill that degrades user experience.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "cluster_note": "model chose C1, curator hint C6",
+      "score": 12
+    },
+    {
+      "id": "c001-i36",
+      "platform": "huggingface",
+      "source_url": "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF/discussions/6",
+      "date": "2026-11-23",
+      "tool": "Model card",
+      "title": "Add a GPU memory estimator link to the model card",
+      "summary": "Request for an easy way to know if the model fits before downloading.",
+      "metrics": {
+        "comments": 1
+      },
+      "cluster_hint": "C1",
+      "frequency": 1,
+      "credibility": 3,
+      "seriousness": 4,
+      "cluster": "C1",
+      "seriousness_reason": "Lack of memory estimation can lead to silent CPU/RAM spills and crashes.",
+      "scored_by": "local-ollama:qwen3.5:4b",
+      "score": 12
+    }
+  ],
+  "scored_at": "2026-12-05T20:04:39.013Z",
+  "cluster_scores": [
+    {
+      "id": "C2",
+      "label": "Loaded-model visibility and idle unload",
+      "items": [
+        "c001-i01",
+        "c001-i03",
+        "c001-i04",
+        "c001-i08",
+        "c001-i21",
+        "c001-i23"
+      ],
+      "platforms": [
+        "github",
+        "reddit",
+        "x"
+      ],
+      "frequency": 4,
+      "seriousness": 4,
+      "credibility": 4,
+      "score": 64,
+      "top_item": "c001-i01"
+    },
+    {
+      "id": "C3",
+      "label": "Effective context length is hidden or silently changed",
+      "items": [
+        "c001-i10",
+        "c001-i11",
+        "c001-i12",
+        "c001-i13",
+        "c001-i18",
+        "c001-i25"
+      ],
+      "platforms": [
+        "github",
+        "reddit",
+        "x"
+      ],
+      "frequency": 4,
+      "seriousness": 4,
+      "credibility": 4,
+      "score": 64,
+      "top_item": "c001-i11"
+    },
+    {
+      "id": "C1",
+      "label": "Memory fit and silent CPU/RAM spill",
+      "items": [
+        "c001-i02",
+        "c001-i15",
+        "c001-i17",
+        "c001-i19",
+        "c001-i20",
+        "c001-i24",
+        "c001-i26",
+        "c001-i27",
+        "c001-i32",
+        "c001-i35",
+        "c001-i36"
+      ],
+      "platforms": [
+        "github",
+        "reddit",
+        "x",
+        "huggingface"
+      ],
+      "frequency": 5,
+      "seriousness": 4,
+      "credibility": 3,
+      "score": 60,
+      "top_item": "c001-i17"
+    },
+    {
+      "id": "C4",
+      "label": "Runaway thinking/tool loops and stopping generation",
+      "items": [
+        "c001-i05",
+        "c001-i28",
+        "c001-i31",
+        "c001-i33",
+        "c001-i34"
+      ],
+      "platforms": [
+        "github",
+        "x",
+        "huggingface"
+      ],
+      "frequency": 4,
+      "seriousness": 4,
+      "credibility": 3,
+      "score": 48,
+      "top_item": "c001-i34"
+    },
+    {
+      "id": "C5",
+      "label": "Chat data safety (silent loss or overwrite)",
+      "items": [
+        "c001-i06",
+        "c001-i07",
+        "c001-i14"
+      ],
+      "platforms": [
+        "github"
+      ],
+      "frequency": 3,
+      "seriousness": 4,
+      "credibility": 4,
+      "score": 48,
+      "top_item": "c001-i06"
+    },
+    {
+      "id": "C6",
+      "label": "Per-reply speed stats and trust in the app",
+      "items": [
+        "c001-i09",
+        "c001-i16",
+        "c001-i22"
+      ],
+      "platforms": [
+        "github",
+        "reddit"
+      ],
+      "frequency": 3,
+      "seriousness": 4,
+      "credibility": 3,
+      "score": 36,
+      "top_item": "c001-i16"
+    },
+    {
+      "id": "C7",
+      "label": "Security of local chat front ends",
+      "items": [
+        "c001-i29",
+        "c001-i30"
+      ],
+      "platforms": [
+        "x"
+      ],
+      "frequency": 2,
+      "seriousness": 5,
+      "credibility": 2,
+      "score": 20,
+      "top_item": "c001-i29"
+    }
+  ],
+  "proposals": [
+    "OB-C001-P1",
+    "OB-C001-P2",
+    "OB-C001-P3",
+    "OB-C001-P4",
+    "OB-C001-P5",
+    "OB-C001-P6"
+  ],
+  "cycle": {
+    "id": "cycle-001",
+    "number": 1,
+    "started_at": "2026-12-05T14:52:00-05:00",
+    "window": "2026-06-01 to 2026-12-05",
+    "run_by": "Grok Bot (approved by John 2026-12-05 2:50 PM ET)",
+    "completed_at": "2026-12-05T15:08:22-05:00"
+  },
+  "platform_counts": {
+    "x": 8,
+    "reddit": 7,
+    "huggingface": 6,
+    "discord": 0,
+    "github": 15
+  },
+  "platform_notes": {
+    "x": "x public search API; many keyword hits were off-topic (an ETF ticker), kept only on-topic posts.",
+    "reddit": "Reddit blocks direct API reads from here (HTTP 403); read through the public PullPush Reddit archive, whose index ended 2026-10-07, so Reddit items are June to early October.",
+    "huggingface": "Public model-repo discussions via the Hugging Face API (top GGUF repos).",
+    "discord": "No publicly accessible Discord pages: Discord needs sign-in and the public archive (Answer Overflow) returned HTTP 429. Zero items.",
+    "github": "GitHub issue search sorted by reactions for Open WebUI, LM Studio bug tracker, Jan, AnythingLLM, SillyTavern and Ollama. LibreChat issue search returned HTTP 422 (repo issues not searchable); zero LibreChat items."
+  },
+  "already_covered": [
+    {
+      "cluster": "C6",
+      "note": "MOSCH already shows per-reply time, first-token time and tokens per second, and aborts generation when the tab closes. No proposal needed for the stats part of C6."
+    }
+  ],
+  "scoring": {
+    "formula": "frequency x seriousness x credibility, each 1-5 (max 125)",
+    "seriousness_and_cluster": "local Ollama qwen3.5:4b (temperature 0), unloaded after use",
+    "frequency_and_credibility": "rubric in README",
+    "curator_overrides": 4
+  }
+}

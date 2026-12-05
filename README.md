@@ -26,7 +26,7 @@ Open WebUI, text-generation-webui, Jan, LM Studio and llama-swap are good at run
 |---|---|
 | **Pauses and restores external agent services, not just models.** Pause a home-assistant-style agent (for example Uriel) to free the GPU, with selective keep-alives so critical services (smoke-alarm detection, voice ID, speech-to-text) keep running. This is not a per-model pause control: it pauses the agent and unloads other Ollama models so the chosen model can use the GPU. llama-swap only manages models it launches itself. | **Built.** Agent state preservation (snapshot of the agent's own state before a pause) is **planned**. |
 | **Voice-first, conversational layout** modeled on Grok Bot, with owner-only voice verification. | **Built:** voice input with an owner-only check, plus basic browser text-to-speech for read-aloud. A fuller voice-first layout and natural spoken conversation are **planned**. |
-| **Ouroboros**, a self-improving loop every 36 hours. Gathers public feedback from X, Reddit, Hugging Face, Discord and GitHub, weights it by frequency, severity and credibility, proposes changes for approval, and appends to the header timeline with a cited revision log and an interactive, clickable timeline graph. The scheduler is not built yet — only the timeline UI and revision log exist today. | **Planned.** |
+| **Ouroboros**, a self-improving loop every 36 hours. Gathers public feedback from X, Reddit, Hugging Face, Discord and GitHub, weights it by frequency, severity and credibility, proposes changes for approval, and appends to the header timeline with a cited revision log and an interactive, clickable timeline graph. It runs every 36 hours (first cycle Dec 5, 2026). Every change is propose-only until the owner approves it, and an apply gate backs up, checks agent pause-and-restore, and rolls back automatically on failure. See [ouroboros/README.md](ouroboros/README.md). | **Built** (propose-only). |
 | **Home-automation and agent ecosystem integration:** code maps (Graphify), home robots (robot rover, robot vacuum), mesh radio, Wi-Fi presence sensing. | **Planned.** |
 
 Built today: model swap, pause and restore with a safety guard and heartbeat auto-restore, keep-alive of selected services, voice input with an owner-only check, basic read-aloud, an interactive revision timeline, and an installable PWA (full install away from localhost needs HTTPS). Everything marked planned does not exist yet. MOSCH does not support file or image uploads.
@@ -44,11 +44,10 @@ Built today: model swap, pause and restore with a safety guard and heartbeat aut
 - **Voice-first input with an owner-only check.** Audio goes to a speaker-verification service first, and only an explicit accept from an enrolled profile is transcribed. If the check service is down, audio is dropped (fail closed).
 - **Read aloud.** A toggle speaks replies with the browser's built-in text-to-speech. This is basic system TTS, not a natural voice or an interruptible live conversation.
 - **Installable PWA** with a manifest, icons and a service worker (the shell is cached, `/api` never is). Installing as an app on a phone, or from a host other than `localhost`, needs HTTPS.
-- **Ouroboros timeline** in the header: a slim collapsed strip and a wireframe torus that reacts to model activity, expanding to a zoomable, pannable revision history. Future Ouroboros cycles will append entries here. The self-improvement scheduler is not built yet.
+- **Ouroboros timeline** in the header: a slim collapsed strip and a wireframe torus that reacts to model activity, expanding to a zoomable, pannable revision history. Each Ouroboros cycle appends an entry with its sources, scores, clusters and pending proposals.
 
 ## Features (planned)
 
-- **Ouroboros**, every 36 hours: gather public feedback, weight it, propose changes for approval, and append to the header timeline with a cited revision log. The scheduler is not built yet.
 - Per-model **Unload button** and **idle-timeout controls** (today models stay loaded for a fixed 30 minutes).
 - **Memory-fit warning** before loading a model that won't fit.
 - **Multiple chats per bot**, with rename, duplicate and delete.
@@ -106,7 +105,6 @@ Open MOSCH in a Chromium-based browser or Safari and use "Install app" or "Add t
 
 All of these are planned and not built yet:
 
-- **Ouroboros**, every 36 hours: gather public feedback, weight it, propose changes for approval, and append to the header timeline with a cited revision log. The scheduler is not built yet.
 - Per-model **Unload button** and **idle-timeout controls** (today models stay loaded for a fixed 30 minutes).
 - **Memory-fit warning** before loading a model that won't fit.
 - **Multiple chats per bot**, with rename, duplicate and delete.

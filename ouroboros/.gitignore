@@ -1,0 +1,6 @@
+# [OUROBOROS-R1 20261205] machine-local files stay out of the public repo
+LOCAL-NOTES.md
+LOCAL-SCRUB.txt
+backups/
+logs/
+*.tmp
