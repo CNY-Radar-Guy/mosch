@@ -1,0 +1,98 @@
+{
+  "loop": {
+    "name": "Ouroboros",
+    "cadence_days": 3,
+    "status": "planned",
+    "note": "Future entries are appended by Ouroboros every 3 days after approval. The scheduler is not built yet."
+  },
+  "revisions": [
+    {
+      "id": "20261205-initial",
+      "version": "0.1.0",
+      "at": "2026-12-05",
+      "title": "Initial local chat app",
+      "changed": "First build of the Ollama chat host: bot sidebar, model picker, and voice and text chat.",
+      "why": "A small local web UI to talk to any installed Ollama model.",
+      "source": "manual",
+      "sources": [],
+      "scores": null
+    },
+    {
+      "id": "20261205-rename",
+      "version": "0.1.1",
+      "at": "2026-12-05T12:49:00-05:00",
+      "title": "Renamed to Mosh, with icon and desktop shortcut",
+      "changed": "The app was named Mosh, given an icon, and given a desktop shortcut that starts the server if needed and opens the UI.",
+      "why": "Give the local chat host a clear name and a one-click way to open it.",
+      "source": "manual",
+      "sources": [],
+      "scores": null
+    },
+    {
+      "id": "20261205-qwen4-speed",
+      "version": "0.1.3",
+      "at": "2026-12-05T12:51:02-05:00",
+      "title": "Qwen 4 speed measurement",
+      "changed": "Measured Qwen 4 in MOSCH at 24.4 tokens per second after a cold-load first token.",
+      "why": "Confirm real generation speed, separate from a slower first-run load.",
+      "source": "manual",
+      "sources": [],
+      "scores": null
+    },
+    {
+      "id": "20261205-pause",
+      "version": "0.1.2",
+      "at": "2026-12-05T12:51:32-05:00",
+      "title": "Pause and restore of the home-assistant agent",
+      "changed": "Added pause-and-restore of the external home-assistant agent, with a safety guard that refuses to pause while a connected robot is armed or on a mission, keep-alives for smoke alerts, voice ID, speech-to-text, heartbeat auto-restore, and a detached watchdog. An end-to-end test the same afternoon confirmed pause, then automatic restore on missed heartbeats.",
+      "why": "Free the GPU for a large local model without leaving the home-assistant agent stopped if the chat tab closes.",
+      "source": "manual",
+      "sources": [],
+      "scores": null
+    },
+    {
+      "id": "20261205-pwa",
+      "version": "0.1.4",
+      "at": "2026-12-05T12:57:08-05:00",
+      "title": "Installable PWA",
+      "changed": "Added a web app manifest, home-screen icons, and a service worker so MOSCH can be installed as an app.",
+      "why": "Open MOSCH from a phone or desktop home screen like a standalone app.",
+      "source": "manual",
+      "sources": [],
+      "scores": null
+    },
+    {
+      "id": "20261205-repo",
+      "version": "0.1.5",
+      "at": "2026-12-05T13:25:58-05:00",
+      "title": "Private source repository",
+      "changed": "Published a sanitized copy to a new private GitHub repository.",
+      "why": "Keep the project in its own repo, separate from the home-assistant agent.",
+      "source": "manual",
+      "sources": [],
+      "scores": null
+    },
+    {
+      "id": "20261205-ouroboros-name",
+      "version": "0.1.6",
+      "at": "2026-12-05T13:27:00-05:00",
+      "title": "Ouroboros named, 3-day cadence confirmed (spec only)",
+      "changed": "The planned self-improvement loop was named Ouroboros and set to run every three days. Each cycle will check public feedback on X, Reddit, Hugging Face, Discord and GitHub, weight opinions, propose changes for approval, and append to this timeline. The scheduler is not built yet.",
+      "why": "Give the revision loop a clear name and cadence before it is implemented.",
+      "source": "manual",
+      "sources": [],
+      "scores": null
+    },
+    {
+      "id": "20261205-timeline",
+      "version": "0.1.7",
+      "at": "2026-12-05T13:33:00-05:00",
+      "title": "Ouroboros timeline, torus identity, and rename to MOSCH",
+      "changed": "Added this interactive revision timeline to the header, with a wireframe torus as Ouroboros's visual identity: a triangulated donut with a blue-to-hot poloidal color flow, a slim collapsed strip, and an expanded in-flow panel. The project was renamed MOSCH.",
+      "why": "Make the revision history visible and give Ouroboros a recognizable mark, before the self-improvement loop itself is built.",
+      "source": "manual",
+      "sources": [],
+      "scores": null
+    }
+  ]
+}

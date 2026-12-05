@@ -28,6 +28,7 @@ Built today: model swap, pause and restore with a safety guard and heartbeat aut
   - **Auto-restore:** the browser tab sends heartbeats; if they stop (tab closed, or about 50 s with no heartbeat), MOSCH relaunches the agent and reloads the models that were loaded before. A detached watchdog restores if MOSCH itself dies, and a stale pause is restored at startup.
 - **Voice-first input with an owner-only check.** Audio goes to a speaker-verification service first, and only an explicit accept from an enrolled profile is transcribed. If the check service is down, audio is dropped (fail closed).
 - **Installable PWA** with a manifest, icons and a service worker (the shell is cached, `/api` never is).
+- **Ouroboros timeline** in the header: a slim collapsed strip with a wireframe torus as its identity, expanding to a zoomable, pannable revision history. Future Ouroboros cycles will append entries here.
 
 ## Setup
 
@@ -83,8 +84,7 @@ All of these are planned and not built yet:
 - **Memory-fit warning** before loading a model that won't fit.
 - **Multiple chats per bot**, with rename, duplicate and delete.
 - **Agent state snapshot** before pause, so a paused agent can be restored to the same state.
-- **Weekly self-improvement** from weighted public feedback, with a cited revision log.
-- **Interactive, zoomable revision timeline** graph.
+- **Ouroboros**, every three days: gather public feedback, weight it, propose changes for approval, and append to the header timeline with a cited revision log. The scheduler is not built yet.
 - Saved settings presets, message edit and regenerate, chat search and export, read-aloud replies, and a standard API.
 
 ## Security notes
