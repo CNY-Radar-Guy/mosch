@@ -1,5 +1,7 @@
 # MOSCH
 
+*Software engineering by Grok (SpaceXSI), directed by John.*
+
 **A local, privacy-first chat host for Ollama — swap models, talk by voice, and one-click pause the other AI agents on your GPU.**
 
 MOSCH is a small, dependency-free Node.js app. Open it in a browser, pick any model you have in [Ollama](https://ollama.com), and chat. Create several "bots" (a model plus a system prompt and settings), stream replies with timing stats, and talk to it by voice. When a large model needs the whole GPU, one button pauses an external agent service, unloads other models, and brings everything back afterwards.
